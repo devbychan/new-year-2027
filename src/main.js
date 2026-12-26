@@ -1,0 +1,155 @@
+import '@fontsource/jua/400.css';
+import './ui/style.css';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { PixelPipeline, PERSON } from './engine/pixel.js';
+import { PALETTES } from './engine/palettes.js';
+import { View, SHOTS, mixShot } from './engine/view.js';
+import { Sound } from './engine/audio.js';
+import { LOOKS_BY_NAME, mixLook } from './world/looks.js';
+import { Sky, Dots } from './world/sky.js';
+import { Fireworks } from './world/fireworks.js';
+import { Island, Money, MORTARS } from './world/island.js';
+import { Couple } from './world/couple.js';
+import { UI } from './ui/ui.js';
+import { decode } from './personal.js';
+import { script } from './content/messages.js';
+import { T, DANCE, CAMERA, LOOKS, BURSTS, between, clamp01 } from './timeline.js';
+
+const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const words = script(decode(location.hash)), sound = new Sound();
+// where we are: cover, film (t runs), ask, dance, end (each with its own clock, pt)
+const at = { phase: 'cover', t: 0, pt: 0, now: 0 };
+const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last) => (last ? sound.poof() : sound.boing()), mute: (m) => sound.mute(m) });
+addEventListener('hashchange', () => location.reload());
+
+const canvas = document.getElementById('view');
+let world = null;
+boot().catch(flat);
+
+function flat(e) { console.warn('3D is not available here, showing the picture instead', e); document.documentElement.classList.add('flat'); world = null; ui.ready(); if (at.phase !== 'cover') ui.still(); }
+
+async function boot() {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  Object.assign(renderer, { autoClear: false }); renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap; renderer.shadowMap.autoUpdate = false;
+  const pipe = new PixelPipeline(renderer, PALETTES), view = new View(renderer, pipe, canvas), scene = new THREE.Scene();
+  if (+Q.get('px')) view.art = +Q.get('px');
+  scene.add(view.sky, view.front);
+  let gltf;
+  try { gltf = await Promise.race([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/world.glb'), new Promise((_, no) => setTimeout(no, 25000, 'the model took too long'))]); } catch (e) { return flat(e); }
+  const parts = {}, paint = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((o) => { if (o.isMesh) parts[o.name] = o; });
+  for (const m of Object.values(parts)) { m.removeFromParent(); m.material = paint; m.castShadow = m.receiveShadow = true; }
+  // the couple are marked as people, so the last pass keeps them clean: no dither, no haze over the hair
+  const cloth = Object.assign(paint.clone(), { blending: THREE.NoBlending, opacity: PERSON });
+  for (const n in parts) if (/^[mw]_/.test(n)) parts[n].material = cloth;
+  // faces: even colour, soft shading, lit a little from within, and no shadow edge across them
+  const face = new THREE.MeshLambertMaterial({ color: new THREE.Color(1.02, 0.98, 1.06), vertexColors: true, side: THREE.DoubleSide, emissive: 0xffc4b4, emissiveIntensity: 0.22, blending: THREE.NoBlending, opacity: PERSON });
+  for (const n of ['m_skin', 'w_skin']) { const g = parts[n].geometry.clone(); g.computeVertexNormals(); Object.assign(parts[n], { geometry: g, material: face, receiveShadow: false }); }
+  const S = THREE.MathUtils, hemi = new THREE.HemisphereLight(), key = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(), rim = new THREE.DirectionalLight(), flash = new THREE.DirectionalLight(0xffffff, 0);
+  key.castShadow = true; key.shadow.mapSize.set(1536, 1536); Object.assign(key.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 1, far: 40 }); key.shadow.bias = -0.001; key.shadow.normalBias = 0.05;
+  scene.add(hemi, key, fill, rim, flash);
+  const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene);
+  scene.traverse((o) => { if (o.isLight) o.layers.enableAll(); });                 // the grass is drawn in its own pass
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), flatDir = V(0, 0, 0);
+  const heart = new Dots(12 * 60); view.front.add(heart); heart.position.z = 12;
+  world = { renderer, pipe, view, scene, fw, sky, couple };
+
+  function shotNow() {
+    if (at.phase === 'dance' || at.phase === 'end') return SHOTS.ask;
+    const [a, b, k] = between(CAMERA, at.t); return mixShot(SHOTS[a.shot], SHOTS[b.shot], k);
+  }
+  function hearts(on, look) {
+    let n = 0; const rows = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
+    if (on) for (let i = 0; i < 7; i++) {
+      const life = 3.4, a = (at.pt * 0.9 + i * 0.49) % life; if (at.pt < i * 0.4) continue;
+      const x = Math.round(Math.sin(i * 2.4) * view.W * 0.3 + Math.sin(a * 2 + i) * 5), y = Math.round(-view.H * 0.2 + a * view.H * 0.13), s = (a < 0.15 || a > life - 0.25 ? 1 : 2) * Math.max(1, Math.round(view.k));
+      rows.forEach((r, j) => [...r].forEach((c, k) => { if (c === 'x') heart.set(n++, x + (k - 3) * s, y - j * s, s, sky.pinks[j < 2 && k === 1 ? 2 : 1], 1.1); }));
+    }
+    while (n < heart.n) heart.set(n++, 0, 0, 0); heart.touch();
+  }
+
+  function draw() {
+    const { t, pt, now } = at, film = at.phase === 'cover' || at.phase === 'film';
+    const [la, lb, lk] = between(LOOKS, t), look = mixLook(LOOKS_BY_NAME[la.look], LOOKS_BY_NAME[lb.look], lk);
+    const shot = shotNow(); view.apply(shot);
+    const F = flatDir.set(view.dir.x, 0, view.dir.z).normalize(), R = view.right;
+    hemi.color.copy(look.hemiSky); hemi.groundColor.copy(look.hemiGround); hemi.intensity = look.hemi;
+    key.color.copy(look.key); key.intensity = look.keyI; key.position.set(0, 11, 0).addScaledVector(R, -9).addScaledVector(F, 5); key.shadow.intensity = 0.66;
+    fill.color.copy(look.fill); fill.intensity = look.fillI; fill.position.copy(view.dir).multiplyScalar(20);
+    rim.color.copy(look.rim); rim.intensity = look.rimI; rim.position.set(0, 7, 0).addScaledVector(R, 4).addScaledVector(F, -11);
+    couple.update(t, at.phase, pt, now, S.degToRad(shot.yaw + view.drag * 0));
+    const zoom = SHOTS.wide.w / shot.w, mort = MORTARS.map((m) => view.toPx(m)), hands = couple.hands().map((h) => view.toPx(h));
+    sky.update(t, now, look, zoom, hands, mort[0], CALM);
+    flash.intensity = fw.update(t, now, mort) * (look.stars > 0.3 ? 0.9 : 0.25); flash.color.copy(fw.tint); flash.position.set(0, 9, 0).addScaledVector(F, 3);
+    island.update(t, film ? 'film' : at.phase, pt, now, look, flash.intensity);
+    money.update(at.phase === 'dance' ? clamp01(pt * 2) : at.phase === 'end' ? clamp01(1 - pt) : 0, at.phase === 'dance' ? pt : 9 + pt, view);
+    hearts(at.phase === 'end', look);
+    pipe.final.uniforms.uSat.value = look.sat; pipe.final.uniforms.uBloom.value = look.bloom; pipe.usePalettes(look.from, look.to, look.mix);
+    pipe.render(scene, view.camera);
+  }
+  Object.assign(world, { draw });
+
+  // a slower phone gets bigger pixels
+  let slow = 0, frames = 0, last = 0;
+  function pace(ms) { if (ms > 200 || Q.has('hold')) return; frames++; slow += ms; if (frames < 45) return; const avg = slow / frames; frames = slow = 0; if (avg > 30 && view.art > 230) { view.art = Math.round(view.art * 0.8); view.resize(); } }
+
+  view.resize(); addEventListener('resize', () => view.resize());
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); renderer.setAnimationLoop(null); flat('context lost'); });
+  renderer.setAnimationLoop((ms) => {
+    const raw = ms - last, dt = Math.min(0.1, raw / 1000); last = ms; pace(raw);
+    if (!Q.has('hold')) step(dt);
+    draw();
+  });
+  draw();
+  try { await Promise.race([document.fonts.load('20px Jua', words.cover.join('') + words.ask), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+  ui.ready();
+
+  // drag to look round, tap for fireworks at night, petals by day, a hop from either of them
+  let down = null;
+  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, d: view.drag, moved: false }; canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 9) down.moved = true; if (down.moved && at.phase !== 'cover') world.want = S.clamp(down.d - (dx / innerWidth) * 90, -38, 38); });
+  const lift = (e) => { if (down && !down.moved && at.phase !== 'cover' && e.type === 'pointerup') { const x = e.clientX / view.s - view.W / 2, y = view.H / 2 - e.clientY / view.s; if (at.t > T.fire && at.t < T.dawn - 1) fw.tap(x, y, at.now); else if (at.t > T.turn) { sky.petalBurst(x, y, at.now); sound.pop(); } } down = null; world.want = 0; };
+  canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+}
+
+// ------------------------------------------------------------------ time
+const cues = [[T.wish, () => sound.sparkle(0.04)], [T.count, () => sound.bell(784)], [T.count + 1.35, () => sound.bell(784)], [T.count + 2.7, () => sound.bell(784)],
+  [T.count + 3.7, () => sound.loop('box', 0.12, 0.8)], [T.fire, () => { sound.bell(1568, 0.16); sound.loop('box', 0.55, 1); }], [T.thanks, () => sound.loop('box', 0.4, 2)], [T.dawn, () => sound.loop('box', 0.32, 2)],
+  [T.sun + 1, () => sound.loop('birds', 0.5, 4)], [T.turn, () => sound.loop('box', 0.5, 2)], [T.turn + 0.6, () => sound.sparkle(0.05)], [T.bow + 3, () => sound.bell(523, 0.1)],
+  ...BURSTS.flatMap(([b, x, , , , , big]) => [[b - 0.78, () => big && sound.whistle()], [b, () => sound.bang(big ? 0.55 : 0.16, x * 0.7)]])].sort((a, b) => a[0] - b[0]);
+let cue = 0;
+
+function open() {
+  sound.start(); sound.sparkle(0.05); sound.loop('box', 0.42, 2);
+  if (!world) return ui.still();
+  at.phase = 'film'; at.t = 0; cue = 0;
+}
+function go(phase) {
+  at.phase = phase; at.pt = 0; ui.phase(phase);
+  if (phase === 'ask') sound.fanfare();
+  if (phase === 'dance') { sound.stop('box', 0.5); sound.stop('birds', 0.5); sound.loop('polka', 0.62, 0.2); sound.sparkle(0.08); }
+  if (phase === 'end') { sound.loop('polka', 0.2, 1.2); sound.fanfare(); }
+}
+function again() { sound.stop('polka', 0.6); sound.stop('birds', 0.5); sound.loop('box', 0.42, 2); ui.reset(); if (!world) return ui.still(); at.phase = 'film'; at.t = at.pt = 0; cue = 0; }
+
+function step(dt) {
+  at.now += dt; at.pt += dt;
+  if (world) { const w = world.want ?? 0, v = world.view; v.drag += (w - v.drag) * Math.min(1, dt * (w ? 12 : 3)); if (Math.abs(v.drag) < 0.05 && !w) v.drag = 0; }
+  if (at.phase === 'film') {
+    at.t += dt;
+    while (cue < cues.length && at.t >= cues[cue][0]) cues[cue++][1]();
+    if (at.t >= T.ask + 0.7) go('ask');
+  }
+  if (at.phase === 'dance' && at.pt > DANCE) go('end');
+  ui.time(at.phase, at.t, at.now);
+}
+document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
+addEventListener('pointerup', () => sound.wake());
+
+// for checking: ?t=22 jumps, ?phase=dance&p=3 goes to the scenes after the film, ?hold stops the clock
+window.__ny = { at, seek(t, phase = 'film', p = 0) { ui.skipCover(); Object.assign(at, { phase, t: phase === 'film' ? t : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.now); world?.draw?.(); }, get world() { return world; } };
+if (Q.has('t') || Q.has('phase')) { const wait = setInterval(() => { if (world?.draw) { clearInterval(wait); window.__ny.seek(+Q.get('t') || 0, Q.get('phase') || 'film', +Q.get('p') || 0); document.title = 'ready'; } }, 30); }

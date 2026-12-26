@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>새해 인사가 도착했어요</title>
+<meta name="description" content="눌러서 열어보세요">
+<meta property="og:type" content="website">
+<meta property="og:title" content="새해 인사가 도착했어요">
+<meta property="og:description" content="눌러서 열어보세요">
+<meta property="og:image" content="https://devbychan.github.io/new-year-2027/og-1.png">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="400">
+<meta name="theme-color" content="#1d2b64">
+<meta name="robots" content="noindex">
+<script>
+// if the program cannot start, say so instead of "loading" for ever
+function stuck() {
+  if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', stuck);
+  var b = document.getElementById('open'); if (!b.disabled || window.__ny) return;
+  if (location.protocol === 'file:') { document.getElementById('coverText').textContent = '이 파일은 바로 열 수 없어요. 같은 폴더의 미리보기.html을 열어 주세요.'; b.hidden = true; return; }
+  b.disabled = false; b.textContent = '다시 불러오기'; b.onclick = function () { location.reload(); };
+}
+addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') stuck(); }, true);
+setTimeout(stuck, 15000);
+</script>
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<main id="ui">
+  <p id="caption" aria-live="polite"></p>
+  <section id="cover">
+    <h1 id="coverText"></h1>
+    <button id="open" type="button" disabled>불러오는 중</button>
+  </section>
+  <section id="ask" hidden>
+    <h2 id="askTitle"></h2>
+    <button id="yes" type="button"></button>
+    <button id="no" type="button"></button>
+  </section>
+  <section id="end" hidden>
+    <h2 id="endText"></h2>
+    <p id="endSign"></p>
+    <button id="again" type="button">다시 보기</button>
+  </section>
+  <button id="sound" type="button" hidden aria-pressed="true" aria-label="소리 끄기"></button>
+</main>
+<noscript>이 페이지를 보려면 자바스크립트가 필요합니다. 새해 복 많이 받으세요!</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+* { box-sizing: border-box; margin: 0; }
+body { font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif; background: #eaf4fb; color: #26304f; line-height: 1.6; padding: 24px 16px 60px; word-break: keep-all; }
+main { max-width: 520px; margin: auto; display: grid; gap: 22px; }
+h1, h2, legend, button { font-family: Jua, sans-serif; font-weight: 400; } h1 { font-size: 30px; line-height: 1.25; } h2 { font-size: 20px; margin-bottom: 8px; }
+form { display: grid; gap: 16px; } label { display: grid; gap: 5px; } fieldset { border: 0; padding: 0; } #tones { display: grid; gap: 4px; } #tones label { display: flex; align-items: center; gap: 9px; min-height: 40px; } #tones input { width: 20px; height: 20px; accent-color: #dc4456; }
+input:not([type=radio]), textarea { font: inherit; font-size: 17px; padding: 11px 13px; border: 2px solid #9fb6d4; border-radius: 6px; background: #fff; color: inherit; width: 100%; resize: none; }
+:focus-visible { outline: 3px solid #dc4456; outline-offset: 2px; }
+.hint { font-size: 14px; color: #55617f; } #warn { color: #b02a3c; min-height: 1.6em; }
+ol { padding-left: 22px; display: grid; gap: 3px; }
+output { display: block; background: #fff; border-radius: 6px; padding: 12px; font-size: 13px; overflow-wrap: anywhere; word-break: break-all; font-family: ui-monospace, monospace; user-select: all; }
+.row { display: flex; gap: 14px; align-items: center; margin: 12px 0; } button { font-size: 18px; border: 0; border-radius: 6px; background: #dc4456; color: #fff; padding: 12px 22px; cursor: pointer; } a { color: #a82f42; }

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.blend1
+blender/world.raw.glb
+# rebuilt by blender/build.py; Blender stores local folder names in it
+blender/*.blend
+# planning notes and the personal links stay on this computer
+docs/
+links.local.md
+미리보기.html
