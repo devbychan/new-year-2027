@@ -12,6 +12,7 @@ export function script({ to, from, note }) {
   return {
     cover: [to ? to + '께' : '', ...rows(L['첫 화면'])].filter(Boolean),
     hello: who ? [...(to ? [to + '!'] : rows(L['인사'])), iam(who)] : rows(L['인사']),
+    year: rows(L['한 해 사진']), yearHint: L['한 해 사진 안내'], leaf: L['사진첩 버튼'], close: L['사진첩 닫기 버튼'],
     night: rows(L['소원']), hny: rows(L['불꽃놀이']), thanks1: rows(L['감사 1']), thanks2: rows(L['감사 2']),
     note: note ? note.split('\n') : rows(L['한마디']),
     last: [...rows(L['세배']), sign].filter(Boolean),

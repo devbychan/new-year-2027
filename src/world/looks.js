@@ -18,7 +18,19 @@ export const LOOKS_BY_NAME = {
     hemiSky: '#f4e8f0', hemiGround: '#c4a088', hemi: 1.55, key: '#ffe2c0', keyI: 2.6, fill: '#fff4e0', fillI: 0.5, rim: '#ffc880', rimI: 1.4, lamp: 0.04, sat: 1.12, bloom: 0.15, stars: 0 }),
   day: look({ palette: 'day', sky: ['#6fc4ee', '#c4e8f2', '#fff1c9'], cloud: ['#a4cdea', '#d4eaf8', '#fbfdff'], paper: '#fff6dc', paperGain: 0.75, red: '#dc5058', blue: '#5f86c9', lampGain: 0.75,
     hemiSky: '#e8f4ff', hemiGround: '#c4a088', hemi: 1.5, key: '#fff2e0', keyI: 3.0, fill: '#fff4e0', fillI: 0.5, rim: '#ffe0a0', rimI: 0.7, lamp: 0, sat: 1.12, bloom: 0.1, stars: 0 }),
+  // the yard in the year's pictures
+  snowday: look({ palette: 'seasons', sky: ['#7fb4e4', '#c2dcf0', '#f0f4fa'], cloud: ['#a4c0e0', '#d4e4f4', '#fbfdff'], paper: '#ffe9b4', paperGain: 0.85, red: '#dc5058', blue: '#5f86c9', lampGain: 0.8,
+    hemiSky: '#e4eeff', hemiGround: '#b4a8b8', hemi: 1.45, key: '#fff4ec', keyI: 2.3, fill: '#f4f0ff', fillI: 0.45, rim: '#cfe4ff', rimI: 0.7, lamp: 0.1, sat: 1.12, bloom: 0.08, stars: 0 }),
+  spring: look({ palette: 'seasons', sky: ['#86c8f0', '#d8e8f4', '#ffe6ea'], cloud: ['#c0cdea', '#e8e4f4', '#fffafc'], paper: '#fff6dc', paperGain: 0.75, red: '#dc5058', blue: '#5f86c9', lampGain: 0.75,
+    hemiSky: '#f0f0ff', hemiGround: '#c8a494', hemi: 1.55, key: '#fff2e0', keyI: 2.9, fill: '#fff4e0', fillI: 0.5, rim: '#ffd4d8', rimI: 0.7, lamp: 0, sat: 1.12, bloom: 0.1, stars: 0 }),
+  summer: look({ palette: 'seasons', sky: ['#4fb4ee', '#a4dcf4', '#e4f6ec'], cloud: ['#94c4ea', '#d0eaf8', '#fbfdff'], paper: '#fff6dc', paperGain: 0.75, red: '#dc5058', blue: '#5f86c9', lampGain: 0.75,
+    hemiSky: '#e4f4ff', hemiGround: '#b8a880', hemi: 1.5, key: '#fff6dc', keyI: 3.2, fill: '#fff4e0', fillI: 0.5, rim: '#f0ffc0', rimI: 0.7, lamp: 0, sat: 1.18, bloom: 0.1, stars: 0 }),
+  autumn: look({ palette: 'seasons', sky: ['#7a7cc4', '#f0a488', '#ffdc9c'], cloud: ['#d88c94', '#f8b48c', '#ffdcac'], paper: '#ffe7a3', paperGain: 0.9, red: '#dc5058', blue: '#5f86c9', lampGain: 0.8,
+    hemiSky: '#f0d4e0', hemiGround: '#b89870', hemi: 1.6, key: '#ffd0a0', keyI: 2.3, fill: '#fff4e0', fillI: 0.5, rim: '#ffb060', rimI: 1.4, lamp: 0.3, sat: 1.12, bloom: 0.12, stars: 0 }),
+  polar: look({ palette: 'polar', sky: ['#14204e', '#22407c', '#4a78b0'], cloud: ['#38589c', '#5080bc', '#84b0dc'], paper: '#ffcf7a', paperGain: 1.05, red: '#e8505c', blue: '#4d89c0', lampGain: 1,
+    hemiSky: '#a0d0f0', hemiGround: '#7c7898', hemi: 1.8, key: '#d0e8f4', keyI: 1.25, fill: '#ffe4d0', fillI: 0.7, rim: '#70f0c0', rimI: 1.0, lamp: 1, sat: 1.2, bloom: 0.34, stars: 1 }),
 };
+export const YEAR = ['snowday', 'spring', 'summer', 'autumn', 'polar'];
 
 export function mixLook(a, b, k) {
   const o = { from: a.palette, to: b.palette, mix: a.palette === b.palette ? 0 : k };

@@ -1,5 +1,6 @@
 // Words and buttons, laid over the picture.
 import { CAPTIONS } from '../timeline.js';
+const YEAR = { id: 'year', to: 2.9 };
 const $ = (id) => document.getElementById(id);
 const put = (el, lines) => el.replaceChildren(...lines.map((l) => Object.assign(document.createElement('span'), { textContent: l })));   // text only: some of it comes from the link
 
@@ -38,14 +39,14 @@ export class UI {
     if (best) { no.style.setProperty('--x', best[0] + 'px'); no.style.setProperty('--y', best[1] + 'px'); no.style.setProperty('--r', (Math.random() * 24 - 12).toFixed(1) + 'deg'); }
   }
 
-  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); }
+  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); $('recap').hidden = p !== 'year'; }
   reset() { this.dodges = 0; const no = $('no'); no.className = ''; no.removeAttribute('style'); no.hidden = false; $('ask').classList.remove('solo'); this.phase('film'); }
 
-  time(phase, t) {
-    if (phase !== 'film') return;
-    const c = CAPTIONS.find((c) => t >= c.from && t < c.to) || null;
+  time(phase, t, pt = 0) {
+    if (phase !== 'film' && phase !== 'year') return;
+    const c = phase === 'year' ? (pt > 0.35 && pt < 2.9 ? YEAR : null) : CAPTIONS.find((c) => t >= c.from && t < c.to) || null;
     if (c !== this.shown) this.caption(c);
-    if (c && t > c.to - 0.3) $('caption').classList.replace('in', 'out');
+    if (c && (phase === 'year' ? pt : t) > c.to - 0.3) $('caption').classList.replace('in', 'out');
   }
   caption(c) {
     this.shown = c; const el = $('caption'); if (!c) { el.className = ''; el.replaceChildren(); return; }

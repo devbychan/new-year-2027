@@ -9,3 +9,4 @@ input, textarea { font: inherit; font-size: 17px; padding: 11px 13px; border: 2p
 ol { padding-left: 22px; display: grid; gap: 3px; }
 output { display: block; background: #fff; border-radius: 6px; padding: 12px; font-size: 13px; overflow-wrap: anywhere; word-break: break-all; font-family: ui-monospace, monospace; user-select: all; }
 .row { display: flex; gap: 14px; align-items: center; margin: 12px 0; } button { font-size: 18px; border: 0; border-radius: 6px; background: #dc4456; color: #fff; padding: 12px 22px; cursor: pointer; } a { color: #a82f42; }
+#pics { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-height: 40px; } #pics[hidden] { display: none; } #pics input { width: 20px; height: 20px; accent-color: #dc4456; }
