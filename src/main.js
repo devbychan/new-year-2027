@@ -30,9 +30,9 @@ addEventListener('hashchange', () => location.reload());
 // the pictures of the year, if the link has the key to them
 const photos = new Photos(card.key); let recap = null, album = null, seen = false;
 const opened = photos.open().then((ok) => {
-  if (!ok) return; recap = new Recap(photos, sound); album = new Album(photos); photos.load();
-  document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.onclick = () => album.open(b);
-  document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월누르면다음꾹멈춤닫기사진첩').catch(() => {});
+  if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words); photos.load();
+  document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.textContent = words.leaf; b.onclick = () => album.open(b);
+  document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월' + words.yearHint + words.leaf + words.close).catch(() => {});
 });
 
 const canvas = document.getElementById('view');

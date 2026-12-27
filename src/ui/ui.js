@@ -8,7 +8,7 @@ export class UI {
   constructor(words, on) {
     Object.assign(this, { words, on, shown: null, dodges: 0 });
     put($('coverText'), words.cover); $('askTitle').textContent = words.ask; $('yes').textContent = words.yes; $('no').textContent = words.no; put($('endText'), words.end); $('endSign').textContent = words.sign;
-    document.title = words.cover.join(' '); $('open').disabled = true; $('open').textContent = '불러오는 중';
+    document.title = words.cover.join(' '); $('open').disabled = true; $('open').textContent = words.loading; $('again').textContent = words.again;
     $('open').onclick = () => { if ($('cover').classList.contains('gone')) return; this.skipCover(); on.open(); };
     $('yes').onclick = () => on.yes(); $('again').onclick = () => on.again();
     $('sound').onclick = () => { const b = $('sound'), was = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', !was); b.setAttribute('aria-label', was ? '소리 켜기' : '소리 끄기'); on.mute(was); };
@@ -17,7 +17,7 @@ export class UI {
     no.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.dodge(-999, -999); } });
     no.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && this.dodges) this.dodge(e.clientX, e.clientY); });
   }
-  ready() { const b = $('open'); b.disabled = false; b.textContent = '열어보기'; }
+  ready() { const b = $('open'); b.disabled = false; b.textContent = this.words.open; }
   skipCover() { $('cover').classList.add('gone'); $('sound').hidden = false; }
 
   // "no" slips away from the finger, and after a few tries gives up altogether
@@ -39,7 +39,7 @@ export class UI {
     if (best) { no.style.setProperty('--x', best[0] + 'px'); no.style.setProperty('--y', best[1] + 'px'); no.style.setProperty('--r', (Math.random() * 24 - 12).toFixed(1) + 'deg'); }
   }
 
-  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(null); $('recap').hidden = p !== 'year'; }
+  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); $('recap').hidden = p !== 'year'; }
   reset() { this.dodges = 0; const no = $('no'); no.className = ''; no.removeAttribute('style'); no.hidden = false; $('ask').classList.remove('solo'); this.phase('film'); }
 
   time(phase, t, pt = 0) {
@@ -54,5 +54,5 @@ export class UI {
   }
 
   // without 3D: the same words over a picture
-  still() { const seq = CAPTIONS; let i = 0; const next = () => { if (i >= seq.length) return this.phase('ask'); this.caption(seq[i++]); setTimeout(next, 3200); }; next(); this.on.yes = () => this.phase('end'); }
+  still() { const seq = CAPTIONS; let i = 0; const next = () => { if (i >= seq.length) return this.phase('ask'); this.caption(seq[i++]); setTimeout(next, 3200); }; next(); this.on.yes = () => { this.phase('dance'); setTimeout(() => this.phase('end'), 3200); }; }
 }

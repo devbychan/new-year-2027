@@ -13,7 +13,7 @@ npm run model     # Blender로 모델을 다시 만들기 (예: BLENDER=/Applica
 
 - 받는 분, 보내는 사람, 한마디는 주소의 `#` 뒤에 담깁니다. `/make/`에서 링크를 만듭니다. 저장소와 서버에는 남지 않지만, 링크를 가진 사람은 읽을 수 있습니다.
 - 한 해 사진은 암호화된 파일로만 들어 있습니다. 여는 열쇠는 저장소에 없고, 링크의 `#` 뒤에 있습니다. 열쇠가 없는 링크에서는 사진 구간을 건너뜁니다.
-- 장면의 시간은 `src/timeline.js`, 문구는 `src/content/messages.js`에 있습니다.
+- 장면의 시간은 `src/timeline.js`, 문구는 모두 `src/content/text.json`에 있습니다(링크 만들기 페이지 제외).
 - 확인용 주소: `?t=22`(22초로 이동), `?phase=ask`, `?phase=dance&p=3`, `?phase=year&p=20`, `?hold`(시간 멈춤)
 
 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.

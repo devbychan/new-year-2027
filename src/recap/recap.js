@@ -8,13 +8,13 @@ const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cl
 export const wide = (s) => [...s].reduce((n, c) => n + (/[가-힣]/.test(c) ? 0.92 : c === ' ' ? 0.28 : 0.5), 0);   // about how many letters wide a line is
 
 export class Recap {
-  constructor(photos, sound) {
+  constructor(photos, sound, words) {
     Object.assign(this, { photos, sound, on: false, held: false, now: -2, cards: [] });
     let t = INTRO; this.items = photos.list.map((p) => { const from = t; t += p.star ? STAR : EACH; return { ...p, p, from, to: t }; });
     this.heart = t; this.end = t + HEART;
     const box = (this.box = document.getElementById('recap'));
     this.bar = el('i', '', el('div', 'bar', box)); this.month = el('div', 'month', box); this.stack = el('div', 'stack', box); this.sky = el('div', 'heart', box);
-    this.hint = Object.assign(el('p', 'hint', box), { textContent: '누르면 다음 · 꾹 누르면 멈춤' });
+    this.hint = Object.assign(el('p', 'hint', box), { textContent: words.yearHint });
     this.seasons = this.items.filter((p, i, a) => !i || p.season !== a[i - 1].season).map((p) => ({ at: p.from - (p.i ? 0.15 : 1.9), season: p.season }));
     // what the two of them do below
     this.poses = [{ at: -9, t0: -14.8, pose: 'wave' }, { at: 2.3, pose: 'lookup', blend: 0.6 }];
@@ -88,11 +88,11 @@ export class Recap {
 
 // all of them again, to leaf through at leisure
 export class Album {
-  constructor(photos) {
+  constructor(photos, words) {
     const box = (this.box = document.getElementById('album')), row = (this.row = el('div', 'row')), count = el('p', 'count'), n = photos.list.length; this.photos = photos;
     for (const p of photos.list) { const f = el('figure', p.w > p.h ? 'land' : '', row), im = el('img', '', f); im.alt = p.words; im.width = p.w; im.height = p.h; const say = el('figcaption', '', f); el('b', '', say).textContent = p.words; el('span', '', say).textContent = `${p.month}월 · ${p.place}`; }
     const by = (d) => row.scrollTo({ left: (this.i + d) * row.clientWidth, behavior: 'smooth' }), button = (cls, text, label, f) => { const b = Object.assign(el('button', cls, box), { type: 'button', textContent: text }); b.setAttribute('aria-label', label); b.onclick = f; return b; };
-    box.replaceChildren(row, count); this.prev = button('prev', '‹', '이전 사진', () => by(-1)); this.nextB = button('next', '›', '다음 사진', () => by(1)); button('close', '닫기', '사진첩 닫기', () => this.close());
+    box.replaceChildren(row, count); this.prev = button('prev', '‹', '이전 사진', () => by(-1)); this.nextB = button('next', '›', '다음 사진', () => by(1)); button('close', words.close, '사진첩 닫기', () => this.close());
     this.turn = () => { const i = (this.i = Math.max(0, Math.min(n - 1, Math.round(row.scrollLeft / Math.max(1, row.clientWidth))))); count.textContent = `${i + 1} / ${n}`; this.prev.disabled = !i; this.nextB.disabled = i === n - 1; for (let k = 0; k < n; k++) this.fill(k, Math.abs(k - i) < 4); };
     row.addEventListener('scroll', () => this.turn(), { passive: true }); addEventListener('resize', () => !box.hidden && row.scrollTo({ left: this.i * row.clientWidth }));
     box.addEventListener('keydown', (e) => { const f = { Escape: () => this.close(), ArrowRight: () => by(1), ArrowLeft: () => by(-1) }[e.key]; if (f) { e.preventDefault(); f(); } });
