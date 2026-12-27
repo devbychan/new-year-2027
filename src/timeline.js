@@ -3,6 +3,7 @@ export const T = {
   wave: 0, year: 6.2, fire: 7, thanks: 15.3, dawn: 25.9, sun: 27.9, turn: 34.3, bow: 35.9, ask: 43.7,   // year: the pictures come in here, and the first rocket goes up right after them
 };
 export const CARD = 5.4, SPREAD = 1.7;                // the card opens and the village appears, before the film; when the village fills the screen
+export const RISE = 6.4;                               // how long the sun takes to come up: it is up when they turn round
 export const DANCE = 8.2;                              // how long they dance with the money
 
 export const CAPTIONS = [
@@ -22,7 +23,7 @@ export const CAMERA = [
 
 // light: from one look to the next between these times
 export const LOOKS = [
-  { at: 0, look: 'fairy' }, { from: 3, at: 6, look: 'night' }, { from: 6.7, at: 9.3, look: 'party' }, { from: 26.3, at: 29.7, look: 'dawn' }, { from: 30.3, at: 32.7, look: 'morning' }, { from: 32.8, at: 35.1, look: 'day' },
+  { at: 0, look: 'fairy' }, { from: 3, at: 6, look: 'night' }, { from: 6.7, at: 9.3, look: 'party' }, { from: 26.3, at: 29.3, look: 'dawn' }, { from: 29.8, at: 31.7, look: 'morning' }, { from: 31.8, at: 33.7, look: 'day' },
 ];
 
 // bursts: time, x and y as shares of the half picture, radius in art pixels, colour, kind

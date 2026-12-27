@@ -1,7 +1,7 @@
 // Everything that is not in the world but on the picture: sky, moon, sun, clouds, stars, petals.
 import * as THREE from 'three';
 import { inv } from './looks.js';
-import { T, span, clamp01, ease } from '../timeline.js';
+import { T, RISE, span, clamp01, ease } from '../timeline.js';
 
 export const FX = 1;      // layer drawn after the outlines, unlit
 const NOEDGE = 2;         // layer without crease lines
@@ -124,14 +124,14 @@ export class Sky {
     const { W, H, k: K } = this.view, hw = W / 2, hh = H / 2, U = this.grad.material.uniforms; this.fit(K);
     this.grad.scale.set(W * 1.2, H * 1.2, 1);
     U.a.value.copy(look.sky[0]); U.b.value.copy(look.sky[1]); U.c.value.copy(look.sky[2]);
-    U.glow.value = 0.85 * span(t, T.dawn + 0.6, T.dawn + 2.8) * (1 - span(t, T.dawn + 3.4, T.dawn + 6.4));
+    U.glow.value = 0.85 * span(t, T.dawn + 0.6, T.dawn + 2.8) * (1 - span(t, T.dawn + 3.1, T.dawn + 5.5));
     for (let i = 0; i < 3; i++) this.tones['c' + i].value.copy(look.cloud[i]); this.tones.c3.value.copy(look.cloud[2]).lerp(this.white, 0.22);
 
     const aside = span(t, T.year, T.year + 2), sink = span(t, T.thanks, T.thanks + 10);
     const left = H > W && H < W * 1.85;                                                               // on a short phone the right corner is taken by the sound button, the middle by the words
     this.moon.position.set(Math.round((left ? -0.8 - 0.04 * aside : 0.52 + 0.32 * aside) * hw), Math.round((0.8 - 0.52 * aside - 0.5 * sink) * hh), 0);
     this.moon.visible = t < T.dawn + 0.4 && look.stars > 0.45;
-    const rise = clamp01((t - T.sun) / 8), up = 1 - (1 - rise) ** 2;
+    const rise = clamp01((t - T.sun) / RISE), up = 1 - (1 - rise) ** 2;
     this.sun.visible = t > T.sun - 0.2;
     const wide = W > H, sk = K * (wide ? 0.76 : 1), low = span(t, T.ask - 1.3, T.ask + 0.6); this.sun.scale.set(sk, sk, 1);                                    // out of the way of the big letters, behind the roof
     this.sun.position.set(Math.round((-0.46 - 0.04 * up - 0.24 * low) * hw), Math.round((-0.3 + (wide ? 0.92 : 1.1) * up - (wide ? 0.2 : 0.46) * low) * hh), 0);
