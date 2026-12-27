@@ -30,7 +30,19 @@ export class Recap {
     this.poses.push({ at: this.heart + 0.3, pose: 'heart', blend: 0.6 }, { at: this.end - 0.8, t0: this.end - 15.2, pose: 'wave', blend: 0.6 });
   }
   start() { this.on = true; this.held = false; this.wait = null; this.now = -2; this.cards = []; this.stack.replaceChildren(); this.sky.replaceChildren(); this.sky.className = 'heart'; this.month.textContent = ''; this.box.className = ''; this.box.hidden = false; this.photos.load(); }
-  stop() { this.on = false; this.box.hidden = true; this.stack.replaceChildren(); this.sky.replaceChildren(); this.cards = []; this.now = -2; }
+  stop() { this.hold(false); this.on = false; this.box.hidden = true; this.stack.replaceChildren(); this.sky.replaceChildren(); this.cards = []; this.now = -2; }
+
+  hold(on) {
+    if (this.held === on) return;
+    this.held = on;
+    if (on) {
+      this.paused = this.box.getAnimations?.({ subtree: true }).filter((a) => a.playState === 'running') ?? [];
+      for (const animation of this.paused) animation.pause();
+    } else {
+      for (const animation of this.paused) if (animation.playState === 'paused') animation.play();
+      this.paused = [];
+    }
+  }
 
   // -1 before the first picture, their number once all are shown
   at(pt) { if (pt < INTRO) return -1; if (pt >= this.heart) return this.items.length; let i = 0; while (this.items[i].to <= pt) i++; return i; }
@@ -38,7 +50,7 @@ export class Recap {
   // moves the clock; a picture still on its way holds it for a while, one that is lost is passed over
   step(pt, dt) {
     if (this.held) return pt;
-    let next = this.wait?.from ?? pt + dt, i = this.at(next);
+    let next = this.wait ? Math.max(pt, this.wait.from) : pt + dt, i = this.at(next);
     while (i !== this.now && i >= 0 && i < this.items.length) {
       const item = this.items[i], s = item.p.state;
       if (s === 'ready') break;
@@ -57,7 +69,11 @@ export class Recap {
   draw(pt) {
     const i = this.at(pt), n = this.items.length;
     if (i !== this.now) {
-      if (i >= 0 && i < n) this.show(i); else if (i === n) this.gather();
+      // A direct seek can land here before the picture arrives, even with &hold.
+      if (i >= 0 && i < n) {
+        if (this.items[i].p.state !== 'ready') return;
+        this.show(i);
+      } else if (i === n) this.gather();
       this.now = i;
     }
     this.bar.style.transform = `scaleX(${clamp01((pt - INTRO) / (this.heart - INTRO)).toFixed(4)})`;
@@ -74,7 +90,7 @@ export class Recap {
     const im = Object.assign(new Image(), { decoding: 'sync', src: p.url, i }); im.decode().catch(() => {}); return im;
   }
   show(i) {
-    const p = this.items[i]; if (p.p.state !== 'ready') return;
+    const p = this.items[i];
     const tilt = [-1.6, 1.4, -0.7, 2, -2.1, 0.8][i % 6], land = p.w > p.h, card = el('figure', 'card' + (land ? ' land' : '')), im = this.picture(i); el('div', 'pic', card).append(im); this.next = this.picture(i + 1);
     im.alt = p.words; im.style.aspectRatio = `${p.w} / ${p.h}`;
     const say = el('figcaption', '', card), big = el('b', '', say); big.textContent = p.words; el('span', '', say).textContent = p.place;

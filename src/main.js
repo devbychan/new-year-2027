@@ -101,7 +101,7 @@ async function boot() {
     rim.color.copy(look.rim); rim.intensity = look.rimI; rim.position.set(0, 7, 0).addScaledVector(R, 4).addScaledVector(F, -11);
     couple.year = recap?.poses; couple.update(t, at.phase, pt, now, S.degToRad(shot.yaw + view.drag * 0));
     const zoom = SHOTS.wide.w / shot.w, mort = MORTARS.map((m) => view.toPx(m)), hands = couple.hands().map((h) => view.toPx(h));
-    sky.update(t, now, look, zoom, hands, mort[0], CALM);
+    sky.update(t, now, look, zoom, hands, CALM);
     flash.intensity = fw.update(t, now, mort) * (look.stars > 0.3 ? 0.9 : 0.25); flash.color.copy(fw.tint); flash.position.set(0, 9, 0).addScaledVector(F, 3);
     island.update(t, film ? 'film' : at.phase, pt, now, look, flash.intensity);
     if (item) stage.update(item, a, left, now, CALM); else stage.off();
@@ -116,10 +116,13 @@ async function boot() {
   let slow = 0, frames = 0, last = 0;
   function pace(ms) { if (ms > 200 || Q.has('hold')) return; frames++; slow += ms; if (frames < 45) return; const avg = slow / frames; frames = slow = 0; if (avg > 30 && view.art > 230) { view.art = Math.round(view.art * 0.8); view.resize(); } }
 
-  view.resize(); addEventListener('resize', () => view.resize());
+  view.resize(); addEventListener('resize', () => { if (view.resize() && recap?.held) draw(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); renderer.setAnimationLoop(null); flat('context lost'); });
   renderer.setAnimationLoop((ms) => {
-    const raw = ms - last, dt = Math.min(0.1, raw / 1000); last = ms; pace(raw);
+    const raw = ms - last, dt = Math.min(0.1, raw / 1000); last = ms;
+    // Keep the displayed frame and both clocks still while the viewer holds.
+    if (at.phase === 'year' && recap.held) return;
+    pace(raw);
     if (!Q.has('hold')) step(dt);
     draw();
   });
@@ -128,11 +131,33 @@ async function boot() {
   ui.ready(); if (card.key) opened.then(() => recap && setTimeout(() => { pipe.palette('seasons'); setTimeout(() => pipe.palette('polar'), 60); }, 400));   // worked out ahead, while the cover is up
 
   // drag to look round, tap for fireworks at night, petals by day, a hop from either of them
-  let down = null, held = 0;                    // in the pictures: a tap goes on, holding stops them
-  canvas.addEventListener('pointerdown', (e) => { if (at.phase === 'year') { held = performance.now(); recap.held = true; canvas.setPointerCapture?.(e.pointerId); return; } down = { x: e.clientX, y: e.clientY, d: view.drag, moved: false }; canvas.setPointerCapture?.(e.pointerId); });
+  let down = null, held = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (held) return;
+    if (at.phase === 'year') {
+      held = { id: e.pointerId, start: performance.now() };
+      recap.hold(true);
+    } else down = { x: e.clientX, y: e.clientY, d: view.drag, moved: false };
+    canvas.setPointerCapture?.(e.pointerId);
+  });
   canvas.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 9) down.moved = true; if (down.moved && at.phase !== 'cover') world.want = S.clamp(down.d - (dx / innerWidth) * 90, -38, 38); });
-  const lift = (e) => { if (held) { const short = performance.now() - held < 280; held = 0; if (recap) { recap.held = false; if (short && e.type === 'pointerup' && at.phase === 'year') at.pt = recap.skip(at.pt); } return; } if (down && !down.moved && at.phase !== 'cover' && e.type === 'pointerup') { const x = e.clientX / view.s - view.W / 2, y = view.H / 2 - e.clientY / view.s; if (at.t > T.fire && at.t < T.dawn - 1) fw.tap(x, y, at.now); else if (at.t > T.turn) { sky.petalBurst(x, y, at.now); sound.pop(); } } down = null; world.want = 0; };
-  canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+  const lift = (e) => {
+    if (held) {
+      if (held.id !== e.pointerId) return;
+      const short = performance.now() - held.start < 280;
+      held = null;
+      recap.hold(false);
+      if (short && e.type === 'pointerup' && at.phase === 'year') at.pt = recap.skip(at.pt);
+      return;
+    }
+    if (down && !down.moved && at.phase !== 'cover' && e.type === 'pointerup') {
+      const x = e.clientX / view.s - view.W / 2, y = view.H / 2 - e.clientY / view.s;
+      if (at.t > T.fire && at.t < T.dawn - 1) fw.tap(x, y, at.now);
+      else if (at.t > T.turn) { sky.petalBurst(x, y, at.now); sound.pop(); }
+    }
+    down = null; if (world) world.want = 0;
+  };
+  canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('lostpointercapture', lift);
 }
 
 // ------------------------------------------------------------------ time
@@ -173,4 +198,12 @@ addEventListener('pointerup', () => sound.wake());
 
 // for checking: ?t=22 jumps, ?phase=dance&p=3 goes to the scenes after the film, ?hold stops the clock
 window.__ny = { at, get recap() { return recap; }, seek(t, phase = 'film', p = 0) { ui.skipCover(); seen = t >= T.pray; if (phase === 'year') { if (at.phase !== 'year') recap.start(); seen = true; } else if (recap?.on) recap.stop(); Object.assign(at, { phase, t: phase === 'film' ? t : phase === 'year' ? T.pray : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.pt); world?.draw?.(); }, get world() { return world; } };
-if (Q.has('t') || Q.has('phase')) { const wait = setInterval(() => { if (world?.draw) { clearInterval(wait); window.__ny.seek(+Q.get('t') || 0, Q.get('phase') || 'film', +Q.get('p') || 0); document.title = 'ready'; } }, 30); }
+if (Q.has('t') || Q.has('phase')) {
+  const phase = Q.get('phase') || 'film';
+  Promise.all([ready3d, phase === 'year' ? opened : null]).then(() => {
+    if (!world) return;
+    if (phase === 'year' && !recap) window.__ny.seek(T.pray);
+    else window.__ny.seek(+Q.get('t') || 0, phase, +Q.get('p') || 0);
+    document.title = 'ready';
+  });
+}

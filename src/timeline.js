@@ -10,7 +10,7 @@ export const CAPTIONS = [
   { id: 'hny', from: 18.6, to: 25.2, big: true },
   { id: 'thanks1', from: 26.6, to: 29.7 },
   { id: 'thanks2', from: 29.9, to: 33.0 },
-  { id: 'note', from: 33.2, to: 37.0, hand: true },
+  { id: 'note', from: 33.2, to: T.dawn, hand: true },
   { id: 'last', from: 45.6, to: 54.2, day: true, big: true },
 ];
 
