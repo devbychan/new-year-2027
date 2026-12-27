@@ -44,7 +44,7 @@ const late = new Promise((r) => setTimeout(r, PATIENCE - performance.now())); le
 const photos = new Photos(card.key); let recap = null, album = null, seen = false, shown; const ready3d = new Promise((r) => (shown = r));
 const opened = photos.open().then((ok) => {
   if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words);
-  dressButtons(document.getElementById('album'));
+  for (const id of ['recap', 'album']) dressButtons(document.getElementById(id));
   document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.textContent = words.leaf; b.onclick = () => album.open(b);
   document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월' + words.yearHint + words.leaf + words.close).catch(() => {});
 });

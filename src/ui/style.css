@@ -107,7 +107,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #recap { --h: 45svh; --p: min(72vw, var(--h) * .75); --l: min(89vw, var(--h) * 1.333); }
 @supports not (height: 1svh) { #recap { --h: 45vh; } }
 #recap .bar { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); height: 4px; background: #0002; } #recap .bar i { display: block; height: 100%; background: #ffe27a; transform-origin: 0 0; transform: scaleX(0); }
-#recap .month { position: absolute; z-index: 3; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 14px); padding: .24em .6em .2em; border-radius: 5px; background: #dc4456; box-shadow: 0 4px 0 #a82f42; font-size: calc(var(--s) * 6.2); line-height: 1.2; } #recap .month:empty { display: none; } #recap .bar, #recap .month { transition: opacity .3s; } #recap.late .bar, #recap.late .month { opacity: 0; }
+#recap .month { position: absolute; z-index: 3; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 12px); width: 72px; height: 44px; text-align: center; font-size: 22px; line-height: 38px; } #recap .month:empty { display: none; } #recap .bar, #recap .month { transition: opacity .3s; } #recap.late .bar, #recap.late .month { opacity: 0; }
 #recap .month.new { animation: tear .42s cubic-bezier(.2, 1.6, .4, 1); } @keyframes tear { from { transform: translateY(-1.1em) rotate(-9deg); } }
 #recap .stack { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 37%); }
 .card { --w: var(--p); position: absolute; width: calc(var(--w) + 20px); padding: 10px 10px 0; background: #fffdf6; color: #2b2f45; box-shadow: 3px 5px 0 #1b245630; transform: translate(-50%, -62%) rotate(9deg) scale(1.22); opacity: 0; } .card.land { --w: var(--l); }

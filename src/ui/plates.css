@@ -1,6 +1,6 @@
 /* The scroll extends beyond the button so the roller ends can overhang. */
-#ui button { background: none; box-shadow: none; border-radius: 0; isolation: isolate; }
-#ui button::after {
+#ui :is(button, .month) { background: none; box-shadow: none; border-radius: 0; isolation: isolate; }
+#ui :is(button, .month)::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
   left: calc(var(--pad) * -1); top: calc(var(--pad) * -1);
   width: var(--pw); height: var(--ph);
@@ -24,6 +24,8 @@
 }
 #yes, #no { --space: .34em; bottom: calc(env(safe-area-inset-bottom) + 8% - var(--lift, 10px)); }
 #ui #sound, #ui #album button { --lift: 6px; --sink: 4px; }
+/* the month: a small scroll like the sound button across from it, only to be read */
+#ui .month { color: #8a1f36; text-shadow: 0 1px #fff8e4; }
 #ui #sound::before { translate: 0 calc(var(--lift, 6px) / -2 + var(--press, 0px)); }
 #ui #sound[aria-pressed=false]::before { color: #1f3f8a80; }
 #ui #album button { padding-block: var(--press, 0px) calc(var(--lift, 6px) + 2px - var(--press, 0px)); }

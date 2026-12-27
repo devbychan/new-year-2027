@@ -47,8 +47,8 @@ function sizeScrolls() {
 function paint(button) {
   const { offsetWidth: width, offsetHeight: height } = button;
   if (!width || !height) return;
-  const small = button.matches('#sound, #album button');
-  const tone = button.matches('#open, #yes, #leaf') ? 'red' : 'blue';
+  const small = button.matches('#sound, #album button, .month');
+  const tone = button.matches('#open, #yes, #leaf, .month') ? 'red' : 'blue';
   const cell = small ? 2 : cellSize;
   const w = Math.round(width / cell), h = Math.round(height / cell) - DEPTH;
   const r = new Relief(w, h);
@@ -70,5 +70,5 @@ export function dressButtons(container) {
     sizeScrolls();
     window.addEventListener('resize', sizeScrolls);
   }
-  for (const button of container.querySelectorAll('button')) observer.observe(button, { box: 'border-box' });
+  for (const button of container.querySelectorAll('button, .month')) observer.observe(button, { box: 'border-box' });
 }
