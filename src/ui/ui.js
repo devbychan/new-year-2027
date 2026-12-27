@@ -51,7 +51,7 @@ export class UI {
   }
   caption(c) {
     this.shown = c; const el = $('caption'); if (!c) { el.className = ''; el.replaceChildren(); return; }
-    put(el, this.words[c.id]); el.className = [c.big && 'big', c.day && 'day', c.hand && 'hand'].filter(Boolean).join(' '); el.getBoundingClientRect(); el.classList.add('in');
+    put(el, this.words[c.id]); el.className = [c.big && 'big', c.day && 'day', c.hand && 'hand', c.id === 'dance' && 'dance'].filter(Boolean).join(' '); el.getBoundingClientRect(); el.classList.add('in');
   }
 
   // without 3D: the same words over a picture

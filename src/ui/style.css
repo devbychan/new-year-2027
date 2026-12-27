@@ -67,6 +67,12 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
   #askTitle { top: calc(env(safe-area-inset-top) + max(62px, clamp(5%, 22.8% - 27.6vw, 9%))); }
   #endText { top: calc(env(safe-area-inset-top) + max(62px, clamp(5%, 16.1% - 17.2vw, 7.5%))); }
 }
+/* a tall phone: the three closing titles share one middle, a little below that of the sky over the roof, so they neither cling to the top nor jump */
+@media (orientation: portrait) and (max-aspect-ratio: 27/50) and (max-width: 500px) {
+  #askTitle { top: calc(env(safe-area-inset-top) + max(62px, min(40.3% - 59.5vw, 17%))); }
+  #caption.dance { top: calc(env(safe-area-inset-top) + max(62px, min(40.3% - 60.7vw, 17%))); }
+  #endText { top: calc(env(safe-area-inset-top) + max(62px, min(40.3% - 55.5vw, 19%))); }
+}
 /* no room between the couple and the buttons: the names go under the words, and the greeting moves up from the roof */
 @media (orientation: portrait) and (min-aspect-ratio: 27/50) {
   #caption.day { top: calc(env(safe-area-inset-top) + 62px); left: 9%; right: 9%; font-size: calc(var(--s) * 8.6); line-height: 1.22; }
