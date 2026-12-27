@@ -1,0 +1,25 @@
+/* The scroll extends beyond the button so the roller ends can overhang. */
+#ui button { background: none; box-shadow: none; border-radius: 0; isolation: isolate; }
+#ui button::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(var(--pad) * -1); top: calc(var(--pad) * -1);
+  width: var(--pw); height: var(--ph);
+  background: var(--up) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+}
+#ui button:not(:disabled):hover { filter: brightness(1.07); }
+#ui button:active { translate: none; --press: var(--sink, 0px); }
+#ui button:active::after { background-image: var(--down); }
+#ui :is(#open, #again, #yes, #no, #leaf) {
+  color: #8a1f36; text-shadow: 0 2px #fff8e4;
+  min-height: calc(52px + var(--lift, 10px));
+  padding-top: calc(var(--space, .6em) + var(--press, 0px));
+  padding-bottom: calc(var(--space, .62em) + var(--lift, 10px) - var(--press, 0px));
+}
+#ui :is(#no, #again), #ui #album button, #ui #sound::before { color: #1f3f8a; }
+#ui #open { padding-inline: 1.7em; }
+#ui :is(#open, #again, #leaf) { bottom: calc(env(safe-area-inset-bottom) + 10% - var(--lift, 10px)); }
+#yes, #no { --space: .34em; bottom: calc(env(safe-area-inset-bottom) + 8% - var(--lift, 10px)); }
+#ui #sound, #ui #album button { --lift: 6px; --sink: 4px; }
+#ui #sound::before { translate: 0 calc(var(--lift, 6px) / -2 + var(--press, 0px)); }
+#ui #sound[aria-pressed=false]::before { color: #1f3f8a80; }
+#ui #album button { padding-block: var(--press, 0px) calc(var(--lift, 6px) + 2px - var(--press, 0px)); }

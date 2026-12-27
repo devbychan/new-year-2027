@@ -1,5 +1,7 @@
 import '@fontsource/jua/400.css';
 import './ui/style.css';
+import './ui/plates.css';
+import { dressButtons } from './ui/plates.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -14,25 +16,29 @@ import { Island, Money, MORTARS } from './world/island.js';
 import { Couple } from './world/couple.js';
 import { Seasons } from './world/seasons.js';
 import { Stage } from './world/stage.js';
+import { Village } from './world/village.js';
+import { Card } from './world/card.js';
 import { Photos } from './recap/photos.js';
 import { Recap, Album } from './recap/recap.js';
 import { UI } from './ui/ui.js';
 import { decode } from './personal.js';
 import { script } from './content/messages.js';
 import { SCENES } from './world/scenes/index.js';
-import { T, DANCE, CAMERA, LOOKS, BURSTS, between, clamp01 } from './timeline.js';
+import { T, CARD, SPREAD, DANCE, CAMERA, LOOKS, BURSTS, between, clamp01, span } from './timeline.js';
 
 const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const card = decode(location.hash), words = script(card), sound = new Sound();
-// where we are: cover, film (t runs), year (the pictures; t stands still, pt runs), ask, dance, end (each with its own clock, pt)
+// where we are: cover, card (it opens), film (t runs), year (the pictures; t stands still, pt runs), ask, dance, end (each with its own clock, pt)
 const at = { phase: 'cover', t: 0, pt: 0, now: 0 };
 const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last) => (last ? sound.poof() : sound.boing()), mute: (m) => sound.mute(m) });
+dressButtons(document.getElementById('ui'));
 addEventListener('hashchange', () => location.reload());
 
 // the pictures of the year, if the link has the key to them
 const photos = new Photos(card.key); let recap = null, album = null, seen = false, shown; const ready3d = new Promise((r) => (shown = r));
 const opened = photos.open().then((ok) => {
-  if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words); photos.load(); ready3d.then((w) => w?.stage.load());
+  if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words);
+  dressButtons(document.getElementById('album')); photos.load(); ready3d.then((w) => w?.stage.load());
   document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.textContent = words.leaf; b.onclick = () => album.open(b);
   document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월' + words.yearHint + words.leaf + words.close).catch(() => {});
 });
@@ -50,8 +56,9 @@ async function boot() {
   const pipe = new PixelPipeline(renderer, PALETTES), view = new View(renderer, pipe, canvas), scene = new THREE.Scene();
   if (+Q.get('px')) view.art = +Q.get('px');
   scene.add(view.sky, view.front);
-  let gltf;
-  try { gltf = await Promise.race([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/world.glb'), new Promise((_, no) => setTimeout(no, 25000, 'the model took too long'))]); } catch (e) { return flat(e); }
+  let gltf, model;
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  try { [gltf, model] = await Promise.race([Promise.all(['models/world.glb', 'models/card.glb'].map((f) => loader.loadAsync(f))), new Promise((_, no) => setTimeout(no, 25000, 'the model took too long'))]); } catch (e) { return flat(e); }
   const parts = {}, paint = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => { if (o.isMesh) parts[o.name] = o; });
@@ -66,12 +73,16 @@ async function boot() {
   key.castShadow = true; key.shadow.mapSize.set(1536, 1536); Object.assign(key.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 1, far: 40 }); key.shadow.bias = -0.001; key.shadow.normalBias = 0.05;
   scene.add(hemi, key, fill, rim, flash);
   const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene), seasons = new Seasons(view), stage = new Stage({ view, scene, island, couple, paint, sound });
+  const village = new Village(view, scene, island.paper), cards = {};
+  model.scene.traverse((o) => { if (o.isMesh) cards[o.name] = o; }); const front = new Card(cards, view, scene);
   scene.traverse((o) => { if (o.isLight) o.layers.enableAll(); });                 // the grass is drawn in its own pass
   const V = (x, y, z) => new THREE.Vector3(x, y, z), flatDir = V(0, 0, 0);
   const NONE = [0, 0, 0, 0, 0], heart = new Dots(12 * 60); view.front.add(heart); heart.position.z = 12;
   world = { renderer, pipe, view, scene, fw, sky, couple, stage };
 
   function shotNow() {
+    if (at.phase === 'cover') return SHOTS.door;
+    if (at.phase === 'card') return mixShot(SHOTS.door, SHOTS.village, span(at.pt, SPREAD - 0.4, CARD - 0.4));
     if (at.phase === 'dance' || at.phase === 'end') return SHOTS.ask;
     if (at.phase === 'year' && recap) return mixShot(SHOTS.wide, SHOTS.year, recap.season(at.pt).into);
     const [a, b, k] = between(CAMERA, at.t); return mixShot(SHOTS[a.shot], SHOTS[b.shot], k);
@@ -88,18 +99,20 @@ async function boot() {
 
   let aurora = 0;
   function draw() {
-    const { t, pt, now } = at, year = at.phase === 'year' && recap ? recap.season(pt) : null, film = at.phase === 'cover' || at.phase === 'film' || year;
+    const { t, pt, now } = at, year = at.phase === 'year' && recap ? recap.season(pt) : null, start = at.phase === 'cover' || at.phase === 'card', film = start || at.phase === 'film' || year;
     const [la, lb, lk] = between(LOOKS, t); let look = mixLook(LOOKS_BY_NAME[la.look], LOOKS_BY_NAME[lb.look], lk);
     if (year) { const to = LOOKS_BY_NAME[year.to], there = mixLook(LOOKS_BY_NAME[year.from], to, year.k); if (year.into < 1) look = mixLook({ ...look, palette: 'night' }, { ...there, palette: to.palette }, year.into); else look = there; }
     const [item, a, left] = year ? recap.showing(pt) : [null, 0, 0], opts = SCENES[item?.map] ?? {}; aurora += ((year && (opts.aurora || (!item && year.w[4])) ? year.into * year.w[4] : 0) - aurora) * (Q.has('hold') ? 1 : 0.08);
     seasons.update(year ? year.w.map((x) => x * year.into) : NONE, now, aurora, opts.still, CALM); if (year) recap.draw(pt);
     const shot = shotNow(); view.apply(shot);
+    village.update(start || at.phase === 'film', t, at.phase === 'card' ? pt : start ? 0 : CARD, now, CALM);
+    front.update(start, at.phase === 'card' ? pt : 0, now, CALM);
     const F = flatDir.set(view.dir.x, 0, view.dir.z).normalize(), R = view.right;
     hemi.color.copy(look.hemiSky); hemi.groundColor.copy(look.hemiGround); hemi.intensity = look.hemi;
     key.color.copy(look.key); key.intensity = look.keyI; key.position.set(0, 11, 0).addScaledVector(R, -9).addScaledVector(F, 5); key.shadow.intensity = 0.66;
     fill.color.copy(look.fill); fill.intensity = look.fillI; fill.position.copy(view.dir).multiplyScalar(20);
     rim.color.copy(look.rim); rim.intensity = look.rimI; rim.position.set(0, 7, 0).addScaledVector(R, 4).addScaledVector(F, -11);
-    couple.year = recap?.poses; couple.update(t, at.phase, pt, now, S.degToRad(shot.yaw + view.drag * 0));
+    couple.year = recap?.poses; couple.update(t, start ? 'cover' : at.phase, pt, now, S.degToRad(shot.yaw + view.drag * 0));
     const zoom = SHOTS.wide.w / shot.w, mort = MORTARS.map((m) => view.toPx(m)), hands = couple.hands().map((h) => view.toPx(h));
     sky.update(t, now, look, zoom, hands, CALM);
     flash.intensity = fw.update(t, now, mort) * (look.stars > 0.3 ? 0.9 : 0.25); flash.color.copy(fw.tint); flash.position.set(0, 9, 0).addScaledVector(F, 3);
@@ -168,9 +181,9 @@ const cues = [[T.wish, () => sound.sparkle(0.04)], [T.count, () => sound.bell(78
 let cue = 0;
 
 function open() {
-  sound.start(); sound.sparkle(0.05); sound.loop('box', 0.42, 2);
-  if (!world) return ui.still();
-  at.phase = 'film'; at.t = 0; cue = 0; seen = false;
+  sound.start(); sound.sparkle(0.05); sound.unfold(); sound.loop('box', 0.42, 2);
+  if (!world) return setTimeout(() => ui.still(), SPREAD * 1000 + 1200);
+  at.phase = 'card'; at.t = at.pt = 0; cue = 0; seen = false;
 }
 function go(phase) {
   at.phase = phase; at.pt = 0; ui.phase(phase); if (phase === 'year') { seen = true; recap.start(); } else if (recap?.on) recap.stop();
@@ -178,11 +191,12 @@ function go(phase) {
   if (phase === 'dance') { sound.stop('box', 0.5); sound.stop('birds', 0.5); sound.loop('polka', 0.62, 0.2); sound.sparkle(0.08); }
   if (phase === 'end') { sound.loop('polka', 0.2, 1.2); sound.fanfare(); }
 }
-function again() { sound.stop('polka', 0.6); sound.stop('birds', 0.5); sound.loop('box', 0.42, 2); ui.reset(); if (!world) return ui.still(); at.phase = 'film'; at.t = at.pt = 0; cue = 0; seen = false; }
+function again() { sound.stop('polka', 0.6); sound.stop('birds', 0.5); sound.loop('box', 0.42, 2); ui.reset(); if (!world) return ui.still(); at.phase = 'card'; at.t = 0; at.pt = SPREAD; cue = 0; seen = false; }
 
 function step(dt) {
   at.now += dt; at.pt = at.phase === 'year' ? recap.step(at.pt, dt) : at.pt + dt;
   if (world) { const w = world.want ?? 0, v = world.view; v.drag += (w - v.drag) * Math.min(1, dt * (w ? 12 : 3)); if (Math.abs(v.drag) < 0.05 && !w) v.drag = 0; }
+  if (at.phase === 'card' && at.pt >= CARD) { at.phase = 'film'; at.t = 0; }
   if (at.phase === 'film') {
     at.t += dt;
     while (cue < cues.length && at.t >= cues[cue][0]) cues[cue++][1]();
@@ -197,7 +211,7 @@ document.addEventListener('visibilitychange', () => sound.pause(document.hidden)
 addEventListener('pointerup', () => sound.wake());
 
 // for checking: ?t=22 jumps, ?phase=dance&p=3 goes to the scenes after the film, ?hold stops the clock
-window.__ny = { at, get recap() { return recap; }, seek(t, phase = 'film', p = 0) { ui.skipCover(); seen = t >= T.pray; if (phase === 'year') { if (at.phase !== 'year') recap.start(); seen = true; } else if (recap?.on) recap.stop(); Object.assign(at, { phase, t: phase === 'film' ? t : phase === 'year' ? T.pray : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.pt); world?.draw?.(); }, get world() { return world; } };
+window.__ny = { at, get recap() { return recap; }, seek(t, phase = 'film', p = 0) { ui.skipCover(); seen = t >= T.pray; if (phase === 'year') { if (at.phase !== 'year') recap.start(); seen = true; } else if (recap?.on) recap.stop(); Object.assign(at, { phase, t: phase === 'film' ? t : phase === 'year' ? T.pray : phase === 'card' ? 0 : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.pt); world?.draw?.(); }, get world() { return world; } };
 if (Q.has('t') || Q.has('phase')) {
   const phase = Q.get('phase') || 'film';
   Promise.all([ready3d, phase === 'year' ? opened : null]).then(() => {

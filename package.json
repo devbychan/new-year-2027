@@ -11,6 +11,7 @@
     "single": "node tools/preview.mjs",
     "model": "${BLENDER:-blender} -b --factory-startup --python blender/build.py && npm run pack",
     "props": "${BLENDER:-blender} -b --factory-startup --python blender/props.py && node blender/pack.mjs props-special props-winter props-spring props-summer props-autumn",
+    "card": "${BLENDER:-blender} -b --factory-startup --python blender/card.py && node blender/pack.mjs card",
     "pack": "node blender/pack.mjs"
   },
   "dependencies": {

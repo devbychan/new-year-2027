@@ -1,5 +1,5 @@
 // Words and buttons, laid over the picture.
-import { CAPTIONS } from '../timeline.js';
+import { CAPTIONS, SPREAD } from '../timeline.js';
 const YEAR = { id: 'year', to: 2.9 };
 const $ = (id) => document.getElementById(id);
 const put = (el, lines) => el.replaceChildren(...lines.map((l) => Object.assign(document.createElement('span'), { textContent: l })));   // text only: some of it comes from the link
@@ -9,7 +9,8 @@ export class UI {
     Object.assign(this, { words, on, shown: null, dodges: 0 });
     put($('coverText'), words.cover); $('askTitle').textContent = words.ask; $('yes').textContent = words.yes; $('no').textContent = words.no; put($('endText'), words.end); $('endSign').textContent = words.sign;
     document.title = words.cover.join(' '); $('open').disabled = true; $('open').textContent = words.loading; $('again').textContent = words.again;
-    $('open').onclick = () => { if ($('cover').classList.contains('gone')) return; this.skipCover(); on.open(); };
+    $('gate').onclick = () => $('open').click();                            // the card itself is part of the picture: world/card.js
+    $('open').onclick = () => { const c = $('cover').classList; if (c.contains('gone') || c.contains('opening')) return; c.add('opening'); $('sound').hidden = false; setTimeout(() => this.skipCover(), SPREAD * 1000 + 1250); on.open(); };
     $('yes').onclick = () => on.yes(); $('again').onclick = () => on.again();
     $('sound').onclick = () => { const b = $('sound'), was = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', !was); b.setAttribute('aria-label', was ? '소리 켜기' : '소리 끄기'); on.mute(was); };
     const no = $('no');
@@ -18,7 +19,7 @@ export class UI {
     no.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && this.dodges) this.dodge(e.clientX, e.clientY); });
   }
   ready() { const b = $('open'); b.disabled = false; b.textContent = this.words.open; }
-  skipCover() { $('cover').classList.add('gone'); $('sound').hidden = false; }
+  skipCover() { $('cover').classList.add('gone'); setTimeout(() => ($('cover').hidden = true), 500); $('sound').hidden = false; }
 
   // "no" slips away from the finger, and after a few tries gives up altogether
   dodge(px, py) {

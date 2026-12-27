@@ -5,8 +5,8 @@ import { T, DANCE, ease, clamp01 } from '../timeline.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const WAIST = 1.28, NECK = 0.44, SHO = [0.27, 0.28], UP = 0.36, FORE = 0.43, DOWN = V(0, -1, 0);
-const KEYS = ['hop', 'kneel', 'bend', 'twist', 'lean', 'hx', 'hy', 'hz', 'lx', 'ly', 'lz', 'rx', 'ry', 'rz', 'yaw', 'side', 'px', 'py', 'pz', 'tipx', 'tipz'];
-const BASE = { hop: 0, kneel: 0, bend: 0, twist: 0, lean: 0, hx: 0, hy: 0, hz: 0, lx: 0.44, ly: 0.8, lz: 0.14, rx: -0.44, ry: 0.8, rz: 0.14, yaw: 0, side: 0, px: 0, py: 0, pz: 0, tipx: 0, tipz: 0, eyes: 'open', mouth: 'smile', bills: 0 };
+const KEYS = ['hop', 'kneel', 'bend', 'twist', 'lean', 'hx', 'hy', 'hz', 'lx', 'ly', 'lz', 'rx', 'ry', 'rz', 'yaw', 'inward', 'side', 'px', 'py', 'pz', 'tipx', 'tipz'];
+const BASE = { hop: 0, kneel: 0, bend: 0, twist: 0, lean: 0, hx: 0, hy: 0, hz: 0, lx: 0.44, ly: 0.8, lz: 0.14, rx: -0.44, ry: 0.8, rz: 0.14, yaw: 0, inward: 0.16, side: 0, px: 0, py: 0, pz: 0, tipx: 0, tipz: 0, eyes: 'open', mouth: 'smile', bills: 0 };
 const S = Math.sin; export const both = (x, y, z) => ({ lx: x, ly: y, lz: z, rx: -x, ry: y, rz: z });
 const lerp = (a, b, k) => a + (b - a) * k;
 const beat = (t, f = 1) => Math.abs(S(t * Math.PI * f));
@@ -28,7 +28,7 @@ export const POSES = {
     const raise = ease((t - 0.5) / 0.7), sink = ease((t - 1.1) / 1.1) * (1 - ease((t - 5.0) / 1.0)), fold = ease((t - 2.0) / 0.9) * (1 - ease((t - 4.1) / 0.9)), lower = ease((t - 5.2) / 0.9), nod = ease((t - 6.3) / 0.4) * (1 - ease((t - 7.0) / 0.4));
     const y = lerp(lerp(1.12, 2.0, raise * (1 - lower)), 0, 0), z = lerp(0.42, 0.44, raise);
     const yy = lerp(y - sink * 0.72 * raise * (1 - lower), 0.12, fold), zz = lerp(z, 1.2, fold);
-    return { ...both(0.06, yy, zz), kneel: sink, bend: sink * 0.12 + fold * 1.16 + nod * 0.32, hx: raise * 0.12 * (1 - lower) + fold * 0.3 + nod * 0.15, yaw: -0.42 * ease(t / 0.9) * (1 - ease((t - 6.2) / 0.8)), eyes: t > 1.0 && t < 5.4 ? 'closed' : nod > 0.3 ? 'closed' : 'open' };
+    return { ...both(0.06, yy, zz), kneel: sink, bend: sink * 0.12 + fold * 1.16 + nod * 0.32, hx: raise * 0.12 * (1 - lower) + fold * 0.3 + nod * 0.15, inward: 0, eyes: t > 1.0 && t < 5.4 ? 'closed' : nod > 0.3 ? 'closed' : 'open' };
   },
   ask: (t, o) => ({ ...both(0.13, 1.38 + S(t * 3) * 0.015, 0.6), bend: 0.12, hx: -0.08, hz: -o * 0.12 + S(t * 3) * 0.03, hop: beat(t, 1.5) * 0.03, eyes: 'open' }),
   dance: (t, o) => {
@@ -138,7 +138,7 @@ export class Couple {
       const lag = p.man ? 0 : 0.07;
       const list = phase === 'cover' ? [{ at: -9, pose: 'wave' }] : phase === 'film' ? FILM : phase === 'year' ? this.year : phase === 'dance' ? [{ at: -9, pose: 'ask' }, { at: 0, pose: 'dance', blend: 0.4 }] : phase === 'end' ? [{ at: -DANCE, pose: 'dance' }, { at: 0, pose: 'heart', blend: 0.6 }] : [{ at: -0.7, pose: 'ask' }];
       const q = poseAt(list, (phase === 'film' ? t : phase === 'cover' ? now : pt) - lag, p.o, p.man);
-      const inward = 0.16 * (1 - q.kneel) * Math.max(0, Math.cos(q.yaw));
+      const inward = q.inward * (1 - q.kneel) * Math.max(0, Math.cos(q.yaw));
       p.root.rotation.y = facing - p.o * inward;
       const [x, z] = p.man ? [0.93, 2.07] : [2.03, 0.97]; p.root.position.set(x + (q.px + q.pz) * Math.SQRT1_2, 0.09 + q.py, z + (q.pz - q.px) * Math.SQRT1_2);
       p.apply(q, now);
