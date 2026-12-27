@@ -158,7 +158,7 @@ export class Sky {
     });
     this.petalDots.touch();
 
-    this.birds.forEach((m, i) => { const a = (t - 46.4 - i * 0.7) / 7; m.visible = a > 0 && a < 1; m.material.map = this.birdFrames[Math.floor(now * 7 + i) % 2];
+    this.birds.forEach((m, i) => { const a = (t - T.turn - 1.4 - i * 0.7) / 7; m.visible = a > 0 && a < 1; m.material.map = this.birdFrames[Math.floor(now * 7 + i) % 2];
       m.position.x = Math.round(-hw - 20 + a * (2 * hw + 60)); m.position.y = Math.round(hh * (0.9 - i * 0.07) + Math.sin(a * 9 + i) * 5) + 0.5; });
   }
 }
