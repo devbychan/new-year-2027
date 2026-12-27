@@ -19,7 +19,6 @@ export const POSES = {
     const [l, r] = o > 0 ? [up, dn] : [dn, up];
     return { lx: l.x, ly: l.y, lz: l.z, rx: r.x, ry: r.y, rz: r.z, lean: -o * 0.05, hz: -o * 0.08 + w * 0.02, hop: beat(t, 1.1) * 0.035, eyes: 'happy', mouth: 'open' };
   },
-  pray: (t) => ({ ...both(0.052, 1.5 + S(t * 1.6) * 0.008, 0.4), bend: 0.05, hx: 0.2, eyes: 'closed' }),
   lookup: (t) => ({ ...both(0.1, 1.24, 0.38), hx: -0.34, bend: -0.05, mouth: 'open' }),
   cheer: (t, o) => { const h = beat(t, 1.7); return { ...both(0.5 + S(t * 11) * 0.06, 1.95 + h * 0.05, 0.12), hop: h * 0.2, hx: -0.14, hz: S(t * 5.3) * 0.06, eyes: 'happy', mouth: 'open' }; },
   back: (t, o) => { const inner = { x: -o * 0.5, y: 0.98, z: 0.05 }, out = { x: o * 0.42, y: 0.82, z: 0.1 }, [l, r] = o > 0 ? [out, inner] : [inner, out]; return { lx: l.x, ly: l.y, lz: l.z, rx: r.x, ry: r.y, rz: r.z, yaw: Math.PI + 0.42, hx: -0.12, hz: -o * 0.1 }; },
@@ -44,8 +43,8 @@ export const POSES = {
 };
 
 const FILM = [
-  { at: -9, pose: 'wave' }, { at: T.pray, pose: 'pray', blend: 0.9 }, { at: T.count - 0.5, pose: 'lookup', blend: 0.6 }, { at: T.fire + 0.1, pose: 'cheer', blend: 0.35 },
-  { at: 23.2, pose: 'lookup', blend: 0.5 }, { at: T.thanks, pose: 'wave', blend: 0.6 }, { at: 30, pose: 'heart', blend: 0.6 }, { at: 34, pose: 'wave', blend: 0.6 },
+  { at: -9, pose: 'wave' }, { at: T.year, pose: 'lookup', blend: 0.45 }, { at: T.fire + 0.1, pose: 'cheer', blend: 0.35 },
+  { at: 12.5, pose: 'lookup', blend: 0.5 }, { at: T.thanks, pose: 'wave', blend: 0.6 }, { at: 19.3, pose: 'heart', blend: 0.6 }, { at: 23.3, pose: 'wave', blend: 0.6 },
   { at: T.dawn + 0.6, pose: 'back', blend: 1.3 }, { at: T.turn - 0.2, pose: 'stand', blend: 1.2 }, { at: T.bow, pose: 'sebae', blend: 0.45 }, { at: T.ask, pose: 'ask', blend: 0.5 },
 ];
 
@@ -144,7 +143,6 @@ export class Couple {
       p.apply(q, now);
     }
   }
-  hands() { return [this.man, this.woman].map((p) => p.arms[0].hand.getWorldPosition(new THREE.Vector3())); }
   // which of the two is under a point of the picture, if either
   hit(view, x, y) { for (const p of [this.man, this.woman]) { const [a, b] = view.toPx(p.torso.getWorldPosition(this.tmp)), r = 0.9 / view.u; if (Math.abs(a - x) < r * 0.8 && Math.abs(b - y) < r * 1.5) return p; } return null; }
 }

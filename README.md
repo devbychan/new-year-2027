@@ -19,6 +19,6 @@ npm run props     # Blender로 리캡의 사진별 소품을 다시 만들기 (B
 - 한 해 사진은 암호화된 파일로만 들어 있습니다. 여는 열쇠는 저장소에 없고, 링크의 `#` 뒤에 있습니다. 열쇠가 없는 링크에서는 사진 구간을 건너뜁니다.
 - 장면의 시간은 `src/timeline.js`, 문구는 모두 `src/content/text.json`에 있습니다(링크 만들기 페이지 제외).
 - 카드가 열리는 5.4초가 끝나면 본편이 시작됩니다. [장면별 시간표](docs/PLAN.md#4-타임라인)를 참고하세요.
-- 확인용 주소: `?phase=card&p=4.9&hold`(섬 마을), `?t=45`(세배 직전), `?t=22`(본편 22초), `?phase=ask`, `?phase=dance&p=3`, `?phase=year&p=20`, `?hold`(시간 멈춤)
+- 확인용 주소: `?phase=card&p=4.9&hold`(섬 마을), `?t=7`(첫 폭죽), `?t=34.3`(세배 직전), `?phase=ask`, `?phase=dance&p=3`, `?phase=year&p=20`, `?hold`(시간 멈춤)
 
 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.

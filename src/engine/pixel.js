@@ -12,7 +12,7 @@ const VS = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec
 
 // The alpha of the small picture says what a pixel is, for the passes that follow:
 //   1    solid: snapped to the palette, takes and gives glow      0.6  a person: snapped, never dithered, hardly any glow
-//   0.3  drawn flat, and glows (sparks, wishes)                   0    drawn flat (sky, stars, clouds, petals)
+//   0.3  drawn flat, and glows (sparks)                   0    drawn flat (sky, stars, clouds, petals)
 export const PERSON = 0.6, SPARK = 0.3, FLAT = 0;
 
 const OUTLINE_FS = /* glsl */`

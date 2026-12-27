@@ -73,7 +73,7 @@ export class Island {
 
     // asleep until the first burst; bows along in the morning; bounces to the music
     const nap = 1 - ease((t - T.fire - 0.2) / 0.4), bow = phase === 'film' ? ease((t - T.bow - 2) / 0.8) * (1 - ease((t - T.bow - 4.2) / 0.8)) : 0;
-    const joy = phase === 'dance' ? 1 : t > T.fire && t < 23 ? 0.7 : 0, hop = joy * Math.abs(Math.sin((phase === 'dance' ? pt * 2.2 : t * 1.6) * Math.PI)) * 0.22;
+    const joy = phase === 'dance' ? 1 : t > T.fire && t < 12.3 ? 0.7 : 0, hop = joy * Math.abs(Math.sin((phase === 'dance' ? pt * 2.2 : t * 1.6) * Math.PI)) * 0.22;
     this.sheep.position.y = 0.04 + hop; this.legs.scale.y = this.legLength * (1 - nap * 0.85); this.sheepBody.position.y = -0.22 * nap + (nap ? Math.sin(now * 1.8) * 0.012 * nap : 0);
     this.sheepBody.rotation.z = -bow * 0.32; this.sheepHead.rotation.z = -bow * 0.6 - nap * 0.35 + joy * Math.sin(now * 8) * 0.12;
     const shut = nap > 0.5 || bow > 0.4 || (now % 4.3) < 0.12; this.sOpen.visible = !shut; this.sShut.visible = shut;

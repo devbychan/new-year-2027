@@ -1,28 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CAPTIONS, T } from '../src/timeline.js';
-import { View } from '../src/engine/view.js';
-import { LOOKS_BY_NAME } from '../src/world/looks.js';
-import { Sky } from '../src/world/sky.js';
+import { BURSTS, CAPTIONS, T } from '../src/timeline.js';
 
 globalThis.matchMedia = () => ({ matches: false });
 const { Recap } = await import('../src/recap/recap.js');
 
-test('the last digit becomes one point, then disappears before launch', () => {
-  const sky = new Sky(Object.assign(new View(), { W: 390, H: 844, k: 390 / 330 }));
-  const count = (t) => {
-    sky.update(t, t, LOOKS_BY_NAME.night, 1, [[0, 0], [0, 0]], false);
-    const { size, position } = sky.wishes.geometry.attributes;
-    const points = new Set();
-    for (let i = 0; i < size.count; i++) {
-      if (size.getX(i)) points.add([position.getX(i), position.getY(i)].join(','));
-    }
-    return points.size;
-  };
-  assert.ok(count(16.1) > 20);
-  assert.equal(count(T.launch - 0.3), 1);
-  assert.equal(count(T.launch - 0.22), 1);
-  assert.equal(count(T.launch - 0.1), 0);
+test('the first fireworks and their words come right after the pictures, with nothing in between', () => {
+  const next = CAPTIONS.filter((c) => c.from >= T.year);
+  assert.equal(next[0].id, 'hny');
+  assert.equal(next[1].id, 'thanks1');
+  assert.ok(next[0].from - T.year <= 1);
+  assert.equal(BURSTS[0][0], T.fire);
+  assert.ok(T.fire - 0.8 >= T.year - 1e-9);       // a rocket needs 0.8 seconds to climb
+  assert.ok(BURSTS.every((b, i) => !i || b[0] - BURSTS[i - 1][0] >= 0.5));
 });
 
 test('no caption overlaps sunrise', () => {
