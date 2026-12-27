@@ -56,7 +56,7 @@ const canvas = document.getElementById('view');
 let world = null;
 boot().catch(flat).then(() => { fetched(); shown(world); });
 // what the card needs comes first, the pictures and the props after it
-const rest = [spoken, opened.then(() => told), Promise.all(Object.values(sound.raw)).then(() => got.sound()), Promise.all([opened, models]).then(() => recap && photos.load(got.photos)).then(() => got.photos()), Promise.all([ready3d, opened]).then(([w]) => recap && w?.stage.load(got.props)).then(() => got.props())];
+const rest = [spoken, ready3d.then((w) => w?.palettes), opened.then(() => told), Promise.all(Object.values(sound.raw)).then(() => got.sound()), Promise.all([opened, models]).then(() => recap && photos.load(got.photos)).then(() => got.photos()), Promise.all([ready3d, opened]).then(([w]) => recap && w?.stage.load(got.props)).then(() => got.props())];
 ready3d.then((w) => w && Promise.race([Promise.allSettled(rest), late])).then(() => load.end());
 
 function flat(e) { console.warn('3D is not available here, showing the picture instead', e); document.documentElement.classList.add('flat'); world = null; ui.ready(); if (at.phase !== 'cover') ui.still(); }
@@ -84,7 +84,7 @@ async function boot() {
   const S = THREE.MathUtils, hemi = new THREE.HemisphereLight(), key = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(), rim = new THREE.DirectionalLight(), flash = new THREE.DirectionalLight(0xffffff, 0);
   key.castShadow = true; key.shadow.mapSize.set(1536, 1536); Object.assign(key.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 1, far: 40 }); key.shadow.bias = -0.001; key.shadow.normalBias = 0.05;
   scene.add(hemi, key, fill, rim, flash);
-  const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene), seasons = new Seasons(view), stage = new Stage({ view, scene, island, couple, paint, sound });
+  const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene), seasons = new Seasons(view), stage = new Stage({ view, scene, island, couple, paint, sound, warm: ready });
   const village = new Village(view, scene, island.paper), cards = {};
   model.scene.traverse((o) => { if (o.isMesh) cards[o.name] = o; }); const front = new Card(cards, view, scene);
   scene.traverse((o) => { if (o.isLight) o.layers.enableAll(); });                 // the grass is drawn in its own pass
@@ -108,6 +108,11 @@ async function boot() {
     }
     while (n < heart.n) heart.set(n++, 0, 0, 0); heart.touch();
   }
+
+  // Shaders, models and palettes are made ready behind the lanterns: done at first sight, each of them stops the picture for a moment, just as the island moves.
+  // What comes too late for that is left for its first sight.
+  function ready(roots) { if (!load.up && at.phase !== 'cover') return; pipe.warm(roots, scene, view.camera); draw(); }
+  async function palettes() { for (const name of ['dawn', 'day', ...(card.key ? ['seasons', 'polar'] : [])]) { await new Promise((r) => setTimeout(r, 16)); pipe.prepare(name); } }
 
   let aurora = 0;
   function draw() {
@@ -166,9 +171,9 @@ async function boot() {
     draw();
   };
   renderer.setAnimationLoop(loop);
-  draw();
+  draw(); ready([scene]); world.palettes = palettes();
   try { await Promise.race([spoken, new Promise((r) => setTimeout(r, 2500))]); } catch {}
-  ui.ready(); if (card.key) opened.then(() => recap && setTimeout(() => { pipe.palette('seasons'); setTimeout(() => pipe.palette('polar'), 60); }, 400));   // worked out ahead, while the cover is up
+  ui.ready();
 
   // drag to look round, tap for fireworks at night, petals by day
   let down = null, held = null;

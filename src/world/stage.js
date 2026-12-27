@@ -16,8 +16,8 @@ export const at = (r, f, y = 0) => new THREE.Vector3((r + f) * H, y, (f - r) * H
 export const spring = (x) => { x = clamp01(x); return x === 0 ? 0 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; };
 
 export class Stage {
-  constructor({ view, scene, island, couple, paint, sound }) {
-    Object.assign(this, { view, scene, island, couple, paint, sound, parts: {}, made: {}, now: null });
+  constructor({ view, scene, island, couple, paint, sound, warm }) {
+    Object.assign(this, { view, scene, island, couple, paint, sound, warm, parts: {}, made: {}, now: null });
     // two lamps that every scene shares: a light more or less would make the browser build all materials again, and the picture stop
     this.lamps = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 5); scene.add(l); return l; });
   }
@@ -34,8 +34,11 @@ export class Stage {
   }
   take(gltf) { gltf.scene.updateMatrixWorld(true); const all = []; gltf.scene.traverse((o) => o.isMesh && all.push(o)); for (const m of all) { m.removeFromParent(); const g = m.geometry.clone(), q = g.attributes.position, f = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) f.set([q.getX(i), q.getY(i), q.getZ(i)], i * 3); g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.applyMatrix4(m.matrixWorld); this.parts[m.name] = g; } }
 
-  // builds the scenes one by one while there is nothing else to do
-  ahead() { const key = Object.keys(SCENES).find((k) => !this.made[k] && this.have?.[SCENES[k].file]); if (!key) return; this.make(key); setTimeout(() => this.ahead(), 60); }
+  // builds the scenes one by one behind the lanterns, and draws each of them once
+  async ahead() { for (const key in SCENES) if (!this.made[key] && this.have?.[SCENES[key].file]) {
+    const m = this.make(key), held = this.couple.shown; this.couple.props(key); this.warm([m.root, ...m.loose]); this.couple.props(held);
+    await new Promise((r) => setTimeout(r, 16));
+  } }
 
   // what a scene builds with
   kit(root) {

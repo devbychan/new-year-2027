@@ -123,6 +123,7 @@ export default {
       const blues = ['#ffffff', '#d4ecf6', '#a8d4ea', '#7cbce0'].map(k.inv), bits = ['#ffd84c', '#ff9ec0', '#ffffff', '#5deff9', '#a8f0b0'].map(k.inv), glowing = ['#5deff9', '#ffffff'].map(k.inv), o = new k.THREE.Object3D(), p = new V(), q = new V(), Z = new V(0, 0, 1);
       const put = (id, w) => { q.sub(p).normalize(); o.position.copy(p); o.quaternion.setFromUnitVectors(Z, q); w = Math.max(1e-4, w); o.scale.set(w, w, w * 1.5); o.updateMatrix(); drops.setMatrixAt(id, o.matrix); };
       const bursts = [[-3.9, 5.5, 0, '#ffd98a'], [3.9, 5.7, 0.3, '#ff9ec0'], [0.1, 6.1, 0.65, '#5deff9']].map(([r, y, at, c]) => ({ p: k.at(r, 0, y), at: FIRE + at, c: k.inv(c) })); let fired = 0;
+      paint(0, '물');   // once ahead: the first time is slow
       return (s) => {
         const t = s.calm ? 1.2 : s.a, on = s.out, wetT = t - FIRE, pulse = beat(t), rise = s.pop(0, 0.3); singer.visible = rise > 0.5;
         stage.scale.set(1, Math.max(1e-3, rise), 1); paint(t, s.item?.place?.split(' ').pop()); edge.material.color.copy(k.inv(Math.floor(t * BEAT * 2) % 2 ? '#ff9ec0' : '#5deff9')).multiplyScalar(1.3);

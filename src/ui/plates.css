@@ -4,7 +4,7 @@
   content: ''; position: absolute; z-index: -1; pointer-events: none;
   left: calc(var(--pad) * -1); top: calc(var(--pad) * -1);
   width: var(--pw); height: var(--ph);
-  background: var(--up) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+  background: var(--up) 0 0 / 100% 100% no-repeat, var(--down) 0 0 / 0 0 no-repeat; image-rendering: pixelated;   /* the pressed one is fetched along, or the first press blinks */
 }
 #ui button:not(:disabled):hover { filter: brightness(1.07); }
 #ui button:active { translate: none; --press: var(--sink, 0px); }

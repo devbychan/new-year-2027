@@ -149,6 +149,13 @@ export class PixelPipeline {
   }
 
   palette(name) { return (this.palettes[name] ??= tables(this.lists[name])); }
+  // works a palette out and hands it to the graphics chip ahead of its first use
+  prepare(name) { for (const t of this.palette(name)) this.r.initTexture(t); }
+  // draws something once with every part of it on show, so that its shaders and models are there when it is needed. Lights stay as they are: another number of them means other shaders
+  warm(roots, scene, camera) {
+    const was = []; for (const root of roots) root.traverse((o) => { if (o.isLight) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+    try { this.render(scene, camera); } finally { for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+  }
   usePalettes(a, b, mix) {
     const u = this.final.uniforms, [p, q] = [this.palette(a), this.palette(b)];
     u.uOneA.value = p[0]; u.uTwoA.value = p[1]; u.uOneB.value = q[0]; u.uTwoB.value = q[1]; u.uMix.value = mix;

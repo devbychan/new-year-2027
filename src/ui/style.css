@@ -37,7 +37,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @keyframes slam { from { transform: scale(2.6); opacity: 0; } }
 @keyframes wob { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
 #yes, #no { position: absolute; font-size: calc(var(--s) * 7.6); width: calc(var(--s) * 37); padding-inline: 0; bottom: calc(env(safe-area-inset-bottom) + 8%); animation: rise .4s .45s both; }
-#yes { left: calc(50% - var(--s) * 39); background: #dc4456; color: #fff; box-shadow: 0 6px 0 #0003, inset 0 -6px 0 #a82f42; transition: left .4s, width .4s, font-size .4s; }
+#yes { left: calc(50% - var(--s) * 39); background: #dc4456; color: #fff; box-shadow: 0 6px 0 #0003, inset 0 -6px 0 #a82f42; transform-origin: 50% 100%; transition: transform .4s; }
 #no { left: calc(50% + var(--s) * 2); animation: rise .4s .45s both, tempt 2.4s 1.5s infinite; }
 /* a hand taps "no" and the button hops, so that somebody tries it and sees it run; both stop at the first try */
 #no .point { position: absolute; right: calc(var(--s) * -2.5); top: 56%; width: calc(var(--s) * 10); animation: appear .3s 1.2s both, tap 2.4s 1.5s infinite; }
@@ -47,7 +47,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @keyframes tempt { 0%, 20%, 54%, 86%, 100% { translate: 0 0; rotate: 0deg; } 24%, 58% { translate: 0 4px; rotate: 0deg; } 34% { translate: 0 -5px; rotate: 0deg; } 42% { translate: 0 0; } 66% { translate: 0 -13px; rotate: -4deg; } 74% { translate: 0 0; rotate: 4deg; } 80% { translate: 0 -3px; rotate: -2deg; } }
 #no.run { bottom: auto; left: 0; top: 0; width: var(--w); transform: translate(var(--x), var(--y)) rotate(var(--r)); transition: transform .24s cubic-bezier(.3, 1.4, .5, 1); animation: none; }
 #no.gone { transform: translate(var(--x), var(--y)) rotate(300deg) scale(0); transition: transform .5s cubic-bezier(.6, -.5, .7, .2); pointer-events: none; }
-.solo #yes { left: calc(50% - var(--s) * 30); width: calc(var(--s) * 60); font-size: calc(var(--s) * 9); }
+.solo #yes { transform: translateX(calc(var(--s) * 20.5)) scale(1.25); }   /* a new size would have the scroll painted again on every frame, and it blinks */
 @keyframes rise { from { translate: 0 60px; opacity: 0; } }
 #endText { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 7.5%); text-align: center; font-weight: 400; line-height: 1.16; font-size: calc(var(--s) * 9.5); --e: #a82f42; text-shadow: 3px 0 var(--e), -3px 0 var(--e), 0 3px var(--e), 0 -3px var(--e), 2.2px 2.2px var(--e), -2.2px 2.2px var(--e), 2.2px -2.2px var(--e), -2.2px -2.2px var(--e), 0 7px var(--e); animation: slam .6s cubic-bezier(.2, 1.6, .4, 1) both; }
 #endText span { display: block; padding: 0 12px; word-break: keep-all; text-wrap: balance; }
@@ -141,8 +141,8 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @media (prefers-reduced-motion: reduce) { .card, .card.in, .card.off, .heart .tile, .heart.in .tile, .heart.go .tile, .heart .back, .heart.in .back, .heart.go .back { transition-property: opacity; } .heart.beat { animation: none; } }
 /* a phone on its side: the buttons stand beside the island, not in front of the couple */
 @media (orientation: landscape) and (max-height: 600px) {
-  #yes, .solo #yes, .two #again { left: calc(env(safe-area-inset-left) + 5%); margin-left: 0; }
-  .solo #yes { width: calc(var(--s) * 37); font-size: calc(var(--s) * 7.6); }
+  #yes, .two #again { left: calc(env(safe-area-inset-left) + 5%); margin-left: 0; }
+  .solo #yes { transform: none; }
   #no, #again, .two #leaf { left: auto; right: calc(env(safe-area-inset-right) + 5%); margin-left: 0; transform: none; }
   .two #again { right: auto; }
 }
