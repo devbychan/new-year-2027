@@ -29,7 +29,7 @@ import { SCENES } from './world/scenes/index.js';
 import { T, CARD, SPREAD, DANCE, CAMERA, LOOKS, BURSTS, between, clamp01, span } from './timeline.js';
 
 const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const card = decode(location.hash), words = script(card), sound = new Sound();
+const card = decode(location.hash), words = script(card, { defaultLink: !location.hash }), sound = new Sound();
 // where we are: cover, card (it opens), film (t runs), year (the pictures; t stands still, pt runs), ask, dance, end (each with its own clock, pt)
 const at = { phase: 'cover', t: 0, pt: 0, now: 0 };
 const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last) => (last ? sound.poof() : sound.boing()), mute: (m) => sound.mute(m), phase: (p) => { if (p === 'end') awake.off(); else if (p === 'ask') awake.off(120000); else awake.on(); } });
