@@ -28,7 +28,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #open:not(:disabled) { animation: nudge 1.8s steps(6) infinite; }
 @keyframes nudge { 0%, 60%, 100% { margin-bottom: 0; } 75% { margin-bottom: 9px; } }
 /* the card is in the picture (world/card.js); this only takes the taps on it */
-#gate { position: absolute; left: 50%; top: var(--cy); width: calc(var(--s) * 72); height: calc(var(--s) * 94); transform: translate(-50%, -50%); cursor: pointer; pointer-events: auto; --cy: 56.5%; } .opening #gate { display: none; }
+#gate { position: absolute; left: 50%; top: var(--cy); width: calc(var(--s) * 72); height: calc(var(--s) * 90); transform: translate(-50%, -50%); cursor: pointer; pointer-events: auto; --cy: 53%; } .opening #gate { pointer-events: none; }
 #cover.opening #coverText, #cover.opening #open { animation: none; opacity: 0; transition: opacity .3s; pointer-events: none; }
 #cover { transition: opacity .5s; } #cover.gone { opacity: 0; } #cover.gone button { pointer-events: none; }
 #askTitle { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 9%); text-align: center; font-weight: 400; white-space: nowrap; line-height: 1; font-size: calc(var(--s) * 19); color: #ffe27a; --e: #a82f42;
@@ -54,7 +54,13 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @media (orientation: landscape) { #gate { --cy: 46.8%; height: calc(var(--s) * 86); } #caption, #coverText { top: calc(env(safe-area-inset-top) + 5.5%); } #askTitle, #endText { top: calc(env(safe-area-inset-top) + 5%); } #askTitle { font-size: calc(var(--s) * 19); } #endText { font-size: calc(var(--s) * 8); } }
 /* the shorter the screen, the higher the words, so that they stay clear of the roof */
 @media (orientation: portrait) { #caption, #coverText { top: calc(env(safe-area-inset-top) + clamp(9%, 44.4% - 54.8vw, 17%)); } #askTitle { top: calc(env(safe-area-inset-top) + clamp(5%, 22.8% - 27.6vw, 9%)); } #endText { top: calc(env(safe-area-inset-top) + clamp(5%, 16.1% - 17.2vw, 7.5%)); } }
-@media (orientation: portrait) and (min-aspect-ratio: 27/50) { #gate { --cy: 54.5%; height: calc(var(--s) * 88); } #askTitle { font-size: calc(var(--s) * 17); } #endText { font-size: calc(var(--s) * 8.5); } }
+@media (orientation: portrait) {
+  #coverText { top: max(calc(env(safe-area-inset-top) + 10px), clamp(6%, 41.4% - 54.8vw, 14%)); }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #gate { --cy: 43%; height: calc(var(--s) * 68); }
+}
+@media (orientation: portrait) and (min-aspect-ratio: 27/50) { #gate { --cy: 51%; height: calc(var(--s) * 82); } #askTitle { font-size: calc(var(--s) * 17); } #endText { font-size: calc(var(--s) * 8.5); } }
 /* the year in pictures */
 #recap { --h: 45svh; --p: min(72vw, var(--h) * .75); --l: min(89vw, var(--h) * 1.333); }
 @supports not (height: 1svh) { #recap { --h: 45vh; } }
