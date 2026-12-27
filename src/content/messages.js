@@ -3,10 +3,10 @@ import TEXT from './text.json';
 
 const batchim = (s) => { const c = (s.trim().at(-1) || '').charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
 const iam = (n) => n + (batchim(n) ? '이에요' : '예요');
-const L = TEXT['화면 문구'];
 const rows = (v) => [v].flat().filter(Boolean);        // one line or a list of lines, both are fine in text.json
 
-export function script({ to, from, note }) {
+export function script({ to, from, note }, { defaultLink = false } = {}) {
+  const L = defaultLink ? { ...TEXT['화면 문구'], ...TEXT['기본 링크 전용'] } : TEXT['화면 문구'];
   const who = from ? from.split(/\s*[,·]\s*/).filter(Boolean).join(' · ') : '';
   const sign = who ? [who, L['보내는 사람 이름 뒤']].filter(Boolean).join(' ') : '';
   return {
