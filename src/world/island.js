@@ -1,9 +1,8 @@
 // The island from Blender, its lamps, grass, chimney smoke and the red sheep.
 import * as THREE from 'three';
-import { inv } from './looks.js';
 import { Dots, rng } from './sky.js';
 import { seasonal } from './seasons.js';
-import { T, ease, clamp01 } from '../timeline.js';
+import { T, ease } from '../timeline.js';
 
 const LAMPS = [[-0.35, 1.95, 3.5], [3.5, 1.95, -0.35]];
 export const MORTARS = [0, 1, 2, 3].map((i) => new THREE.Vector3(4.0, 0.98, 1.72 - i * 0.42));
@@ -57,7 +56,7 @@ export class Island {
     this.things.sheep = this.sheep; Object.assign(this, { legs: parts.s_legs, legLength: parts.s_legs.scale.y, sOpen: parts.s_eyes_open, sShut: parts.s_eyes_closed });
 
     this.smoke = new Dots(14, 2); view.sky.add(this.smoke); this.smoke.position.z = 7; this.stack = new THREE.Vector3(1.05, 1.65, -4.1);
-    this.smokeC = [inv('#8a86d8'), inv('#ffffff')]; this.p = new THREE.Vector3(); this.tint = new THREE.Color();
+    this.p = new THREE.Vector3(); this.tint = new THREE.Color();
   }
 
   // everything is out but the things named: mat, mortars, yut, pine, grass, flowers, sheep

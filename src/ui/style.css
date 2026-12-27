@@ -8,7 +8,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @supports not (height: 1svh) { #ui { --s: min(1vw, 0.62vh); } }
 #ui button { pointer-events: auto; }
 #ui section { position: absolute; inset: 0; }
-.ink, #caption, #coverText, #endSign, #loadText { text-shadow: 2px 0 var(--e), -2px 0 var(--e), 0 2px var(--e), 0 -2px var(--e), 1.5px 1.5px var(--e), -1.5px 1.5px var(--e), 1.5px -1.5px var(--e), -1.5px -1.5px var(--e), 0 5px var(--e); }
+#caption, #coverText, #endSign, #loadText { text-shadow: 2px 0 var(--e), -2px 0 var(--e), 0 2px var(--e), 0 -2px var(--e), 1.5px 1.5px var(--e), -1.5px 1.5px var(--e), 1.5px -1.5px var(--e), -1.5px -1.5px var(--e), 0 5px var(--e); }
 #caption, #coverText { position: absolute; left: 4%; right: 4%; top: calc(env(safe-area-inset-top) + 17%); text-align: center; font-weight: 400; font-size: calc(var(--s) * 7.6); line-height: 1.32; }
 #caption span, #coverText span { display: block; }
 #caption span { word-break: keep-all; text-wrap: balance; }
@@ -21,7 +21,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #caption.in span + span { transition-delay: .16s; }
 #caption.out span { opacity: 0; transform: none; transition: opacity .28s; }   /* fades where it stands */
 #coverText span + span { font-size: 0.78em; }
-.btn, #open, #again, #yes, #no { font: inherit; border: 0; border-radius: 6px; cursor: pointer; color: #2b3a7c; background: #fff; box-shadow: 0 5px 0 #0003, inset 0 -5px 0 #d8e2f4; font-size: calc(var(--s) * 5.6); padding: .62em 1.5em .7em; min-height: 52px; }
+#open, #again, #yes, #no { font: inherit; border: 0; border-radius: 6px; cursor: pointer; color: #2b3a7c; background: #fff; box-shadow: 0 5px 0 #0003, inset 0 -5px 0 #d8e2f4; font-size: calc(var(--s) * 5.6); padding: .62em 1.5em .7em; min-height: 52px; }
 #ui button:active { translate: 0 3px; }
 #ui button:focus-visible { outline: 4px solid #ffd98a; outline-offset: 3px; }
 #open, #again { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 10%); transform: translateX(-50%); white-space: nowrap; }

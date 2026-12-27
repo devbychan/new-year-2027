@@ -1,7 +1,7 @@
 // Everything that is not in the world but on the picture: sky, moon, sun, clouds, stars, petals.
 import * as THREE from 'three';
 import { inv } from './looks.js';
-import { T, RISE, span, clamp01, ease } from '../timeline.js';
+import { T, RISE, span, clamp01 } from '../timeline.js';
 
 export const FX = 1;      // layer drawn after the outlines, unlit
 const NOEDGE = 2;         // layer without crease lines
@@ -77,7 +77,7 @@ export class Sky {
     const r = rng(7);
     this.stars = Array.from({ length: 90 }, () => ({ x: r() * 2 - 1, y: -0.35 + r() * 1.35, big: r() < 0.18, ph: r() * 9, sp: 0.5 + r() }));
     this.starDots = new Dots(90, true); sky.add(this.starDots); this.starDots.position.z = 0.6;
-    this.white = inv('#ffffff'); this.pale = inv('#a8c4f0'); this.gold = inv('#ffe7a3'); this.deep = inv('#ffd98a');
+    this.white = inv('#ffffff'); this.pale = inv('#a8c4f0');
 
     this.tones = { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() } };
     this.k = 0; const SHAPES = [[3, 92, 38], [11, 70, 32], [23, 120, 46], [31, 52, 25]];

@@ -20,7 +20,6 @@ export class Sound {
     p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(v, t, fade / 3);
   }
   stop(k, fade = 1) { if (this.wait) delete this.wait[k]; const p = this.playing[k]; if (!p) return; delete this.playing[k]; const t = this.ctx.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, fade / 3); p.s.stop(t + fade * 2); }
-  stopAll() { for (const k of Object.keys(this.playing)) this.stop(k, 0.3); this.wait = {}; }
   bang(v = 0.5, pan = 0) { const b = this.buf['b' + (1 + Math.floor(Math.random() * 3))]; if (!this.ctx || !b) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = 0.9 + Math.random() * 0.2; g.gain.value = v; const p = this.ctx.createStereoPanner?.(); if (p) { p.pan.value = pan; s.connect(g).connect(p).connect(this.out); } else s.connect(g).connect(this.out); s.start(); }
   tone(f, v, d, { type = 'sine', to = f, at = 0, attack = 0.005 } = {}) { if (!this.ctx) return; const t = this.ctx.currentTime + at, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + 0.05); }
   bell(f = 880, v = 0.2) { for (const [m, a, d] of [[1, 1, 1.8], [2.01, 0.5, 1.1], [3.02, 0.22, 0.7], [4.7, 0.1, 0.35]]) this.tone(f * m, v * a, d); }

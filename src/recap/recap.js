@@ -1,4 +1,4 @@
-// The year in pictures, between the greeting and the wish. It has a clock of its own, pt, and the film waits meanwhile.
+// The year in pictures, between the greeting and the fireworks. It has a clock of its own, pt, and the film waits meanwhile.
 import { ease, clamp01 } from '../timeline.js';
 import { YEAR } from '../world/looks.js';
 import { SCENES } from '../world/scenes/index.js';

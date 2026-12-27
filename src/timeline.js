@@ -1,6 +1,6 @@
 // The whole film in seconds. Everything that happens reads its time from here.
 export const T = {
-  wave: 0, year: 6.2, fire: 7, thanks: 15.3, dawn: 25.9, sun: 27.9, turn: 34.3, bow: 35.9, ask: 43.7,   // year: the pictures come in here, and the first rocket goes up right after them
+  year: 6.2, fire: 7, thanks: 15.3, dawn: 25.9, sun: 27.9, turn: 34.3, bow: 35.9, ask: 43.7,   // year: the pictures come in here, and the first rocket goes up right after them
 };
 export const CARD = 5.4, SPREAD = 1.7;                // the card opens and the village appears, before the film; when the village fills the screen
 export const RISE = 6.4;                               // how long the sun takes to come up: it is up when they turn round

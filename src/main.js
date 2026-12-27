@@ -121,7 +121,7 @@ async function boot() {
     key.color.copy(look.key); key.intensity = look.keyI; key.position.set(0, 11, 0).addScaledVector(R, -9).addScaledVector(F, 5); key.shadow.intensity = 0.66;
     fill.color.copy(look.fill); fill.intensity = look.fillI; fill.position.copy(view.dir).multiplyScalar(20);
     rim.color.copy(look.rim); rim.intensity = look.rimI; rim.position.set(0, 7, 0).addScaledVector(R, 4).addScaledVector(F, -11);
-    couple.year = recap?.poses; couple.update(t, start ? 'cover' : at.phase, pt, now, S.degToRad(shot.yaw + view.drag * 0));
+    couple.year = recap?.poses; couple.update(t, start ? 'cover' : at.phase, pt, now, S.degToRad(shot.yaw));
     const zoom = SHOTS.wide.w / shot.w, mort = MORTARS.map((m) => view.toPx(m));
     sky.update(t, now, look, zoom, CALM);
     flash.intensity = fw.update(t, now, mort) * (look.stars > 0.3 ? 0.9 : 0.25); flash.color.copy(fw.tint); flash.position.set(0, 9, 0).addScaledVector(F, 3);
@@ -167,7 +167,7 @@ async function boot() {
   try { await Promise.race([document.fonts.load('20px Jua', words.cover.join('') + words.ask), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   ui.ready(); if (card.key) opened.then(() => recap && setTimeout(() => { pipe.palette('seasons'); setTimeout(() => pipe.palette('polar'), 60); }, 400));   // worked out ahead, while the cover is up
 
-  // drag to look round, tap for fireworks at night, petals by day, a hop from either of them
+  // drag to look round, tap for fireworks at night, petals by day
   let down = null, held = null;
   canvas.addEventListener('pointerdown', (e) => {
     if (held) return;

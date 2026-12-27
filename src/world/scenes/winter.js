@@ -99,7 +99,7 @@ export default {
       return (s) => {
         awake(k); const t = s.calm ? 9 : s.a, g = ride(t), on = s.pop(0.04, 0.3), sink = g.down ? Math.exp(-(t - LAND) * 9) : 0;
         ramp.scale.y = Math.max(1e-3, s.pop(0, 0.36)); poles.scale.y = Math.max(1e-3, s.pop(0.08)); net.grow(() => 1); net.scale.y = Math.max(1e-3, s.pop(0.14)); muffs.scale.setScalar(Math.max(1e-3, s.pop(0.05)));
-        const hop = t > STOP ? Math.abs(S((t - STOP) * 6)) * 0.12 * s.out : 0, k0 = Math.min(1, s.out + 0.001);
+        const hop = t > STOP ? Math.abs(S((t - STOP) * 6)) * 0.12 * s.out : 0;
         sheep.position.copy(k.at(g.r, g.f, (g.y + 0.1) * (t < JUMP ? ramp.scale.y : 1) + hop)); sheep.rotation.set(0, PI / 4 + g.yaw + g.spin, g.pitch); sheep.scale.setScalar(Math.max(1e-3, 0.98 * on));
         k.island.sheepBody.scale.set(1, 1 - sink * 0.25, 1); k.island.sheepBody.rotation.set(g.air ? 0 : S(t * 9) * 0.05 * (g.fast ?? 0), 0, 0);
         // snow behind the board, and a cloud of it where it lands
