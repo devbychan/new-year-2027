@@ -43,3 +43,4 @@ SOFTWARE.
 ## Library
 
 - [three.js](https://threejs.org), MIT
+- `public/awake.mp4` and `public/awake.webm`, a silent clip that keeps the screen on where there is no wake lock: from [NoSleep.js](https://github.com/richtr/NoSleep.js) by Rich Tibbett, MIT

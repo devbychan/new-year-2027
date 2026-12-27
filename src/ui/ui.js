@@ -40,7 +40,7 @@ export class UI {
     if (best) { no.style.setProperty('--x', best[0] + 'px'); no.style.setProperty('--y', best[1] + 'px'); no.style.setProperty('--r', (Math.random() * 24 - 12).toFixed(1) + 'deg'); }
   }
 
-  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); $('recap').hidden = p !== 'year'; }
+  phase(p) { this.on.phase?.(p); $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); $('recap').hidden = p !== 'year'; }
   reset() { this.dodges = 0; const no = $('no'); no.className = ''; no.removeAttribute('style'); no.hidden = false; $('ask').classList.remove('solo'); this.phase('film'); }
 
   time(phase, t, pt = 0) {

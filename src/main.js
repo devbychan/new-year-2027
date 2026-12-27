@@ -9,6 +9,7 @@ import { PixelPipeline, PERSON } from './engine/pixel.js';
 import { PALETTES } from './engine/palettes.js';
 import { View, SHOTS, mixShot } from './engine/view.js';
 import { Sound } from './engine/audio.js';
+import { awake, fullscreen } from './engine/phone.js';
 import { LOOKS_BY_NAME, mixLook } from './world/looks.js';
 import { Sky, Dots } from './world/sky.js';
 import { Fireworks } from './world/fireworks.js';
@@ -30,7 +31,7 @@ const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-redu
 const card = decode(location.hash), words = script(card), sound = new Sound();
 // where we are: cover, card (it opens), film (t runs), year (the pictures; t stands still, pt runs), ask, dance, end (each with its own clock, pt)
 const at = { phase: 'cover', t: 0, pt: 0, now: 0 };
-const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last) => (last ? sound.poof() : sound.boing()), mute: (m) => sound.mute(m) });
+const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last) => (last ? sound.poof() : sound.boing()), mute: (m) => sound.mute(m), phase: (p) => { if (p === 'end') awake.off(); else if (p === 'ask') awake.off(120000); else awake.on(); } });
 dressButtons(document.getElementById('ui'));
 addEventListener('hashchange', () => location.reload());
 
@@ -125,20 +126,34 @@ async function boot() {
   }
   Object.assign(world, { draw });
 
-  // a slower phone gets bigger pixels
-  let slow = 0, frames = 0, last = 0;
-  function pace(ms) { if (ms > 200 || Q.has('hold')) return; frames++; slow += ms; if (frames < 45) return; const avg = slow / frames; frames = slow = 0; if (avg > 30 && view.art > 230) { view.art = Math.round(view.art * 0.8); view.resize(); } }
+  // a slower phone gets bigger pixels. If they do not help, the browser itself is holding the pace (battery saver: 30 a second), and the fine ones come back
+  let slow = 0, frames = 0, last = 0, tried = null, settled = false, warm = false;
+  function pace(ms) {
+    if (ms > 200 || settled || Q.has('hold')) return; frames++; slow += ms; if (frames < 45) return;
+    const avg = slow / frames; frames = slow = 0;
+    if (!warm) { warm = true; return; }                                                            // the first moments are always slow
+    if (tried && avg > tried.avg * 0.9) { view.art = tried.art; view.resize(); settled = true; return; }
+    tried = null; if (avg <= 30) return;
+    const art = view.art; while (view.art > 230) { view.art = Math.round(view.art * 0.8); if (view.resize()) { tried = { art, avg }; return; } }
+  }
 
-  view.resize(); addEventListener('resize', () => { if (view.resize() && recap?.held) draw(); });
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); renderer.setAnimationLoop(null); flat('context lost'); });
-  renderer.setAnimationLoop((ms) => {
+  const fit = () => { if (view.resize() && recap?.held) draw(); };
+  view.resize(); addEventListener('resize', fit); new ResizeObserver(fit).observe(document.documentElement);   // some in-app browsers change size without saying so
+  // a phone may take the 3D away while another app is in front, and give it back after: wait a little before settling for the still picture
+  let lost = false, wait = 0;
+  const giveUp = () => { clearTimeout(wait); if (lost && !document.hidden) wait = setTimeout(() => { if (lost && world) flat('context lost'); }, 4000); };
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; renderer.setAnimationLoop(null); giveUp(); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; clearTimeout(wait); if (world) renderer.setAnimationLoop(loop); });
+  document.addEventListener('visibilitychange', giveUp);
+  const loop = (ms) => {
     const raw = ms - last, dt = Math.min(0.1, raw / 1000); last = ms;
     // Keep the displayed frame and both clocks still while the viewer holds.
     if (at.phase === 'year' && recap.held) return;
     pace(raw);
     if (!Q.has('hold')) step(dt);
     draw();
-  });
+  };
+  renderer.setAnimationLoop(loop);
   draw();
   try { await Promise.race([document.fonts.load('20px Jua', words.cover.join('') + words.ask), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   ui.ready(); if (card.key) opened.then(() => recap && setTimeout(() => { pipe.palette('seasons'); setTimeout(() => pipe.palette('polar'), 60); }, 400));   // worked out ahead, while the cover is up
@@ -181,7 +196,7 @@ const cues = [[T.wish, () => sound.sparkle(0.04)], [T.count, () => sound.bell(78
 let cue = 0;
 
 function open() {
-  sound.start(); sound.sparkle(0.05); sound.unfold(); sound.loop('box', 0.42, 2);
+  sound.start(); sound.sparkle(0.05); sound.unfold(); sound.loop('box', 0.42, 2); awake.on(); fullscreen();
   if (!world) return setTimeout(() => ui.still(), SPREAD * 1000 + 1200);
   at.phase = 'card'; at.t = at.pt = 0; cue = 0; seen = false;
 }
@@ -191,7 +206,7 @@ function go(phase) {
   if (phase === 'dance') { sound.stop('box', 0.5); sound.stop('birds', 0.5); sound.loop('polka', 0.62, 0.2); sound.sparkle(0.08); }
   if (phase === 'end') { sound.loop('polka', 0.2, 1.2); sound.fanfare(); }
 }
-function again() { sound.stop('polka', 0.6); sound.stop('birds', 0.5); sound.loop('box', 0.42, 2); ui.reset(); if (!world) return ui.still(); at.phase = 'card'; at.t = 0; at.pt = SPREAD; cue = 0; seen = false; }
+function again() { awake.on(); fullscreen(); sound.stop('polka', 0.6); sound.stop('birds', 0.5); sound.loop('box', 0.42, 2); ui.reset(); if (!world) return ui.still(); at.phase = 'card'; at.t = 0; at.pt = SPREAD; cue = 0; seen = false; }
 
 function step(dt) {
   at.now += dt; at.pt = at.phase === 'year' ? recap.step(at.pt, dt) : at.pt + dt;
@@ -208,7 +223,7 @@ function step(dt) {
   ui.time(at.phase, at.t, at.pt);
 }
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
-addEventListener('pointerup', () => sound.wake());
+addEventListener('pointerup', () => { sound.wake(); awake.again(); });
 
 // for checking: ?t=22 jumps, ?phase=dance&p=3 goes to the scenes after the film, ?hold stops the clock
 window.__ny = { at, get recap() { return recap; }, seek(t, phase = 'film', p = 0) { ui.skipCover(); seen = t >= T.pray; if (phase === 'year') { if (at.phase !== 'year') recap.start(); seen = true; } else if (recap?.on) recap.stop(); Object.assign(at, { phase, t: phase === 'film' ? t : phase === 'year' ? T.pray : phase === 'card' ? 0 : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.pt); world?.draw?.(); }, get world() { return world; } };

@@ -3,7 +3,8 @@ const FILES = { box: 'audio/box.m4a', polka: 'audio/polka.m4a', b1: 'audio/bang1
 export class Sound {
   constructor() { this.raw = Object.fromEntries(Object.entries(FILES).map(([k, u]) => [k, fetch(u).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).catch(() => null)])); this.buf = {}; this.on = true; this.playing = {}; }
   start() {                                           // must run inside a tap
-    if (this.ctx) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    if (this.ctx) return; try { navigator.audioSession.type = 'ambient'; } catch {}      // an iPhone with the ringer off stays silent, even while the clip in phone.js plays
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const c = this.ctx = new C(); this.out = c.createGain(); this.out.gain.value = this.on ? 1 : 0;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8; this.out.connect(lim).connect(c.destination);
     c.resume?.();

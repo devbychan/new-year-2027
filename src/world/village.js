@@ -84,7 +84,7 @@ export class Village {
     const go = clamp01((t - 0.6) / 5), away = ease(go), show = on && go < 1, dots = [this.lights, this.flies, this.lanterns, this.star];
     this.group.visible = show; for (const d of dots) d.visible = show; if (!show) return;
     const { view } = this, { W, H, k: K, right: R, up: U, dir: D } = view, hw = W / 2, hh = H / 2, wide = W > H, px = Math.max(1, Math.round(K)), time = calm ? 0 : now;
-    const part = 1 + away * away * 2.2, dim = 1 - clamp01((go - 0.55) / 0.4);
+    const part = 1 + away * away * 2.2, dim = 1 - clamp01((go - 0.55) / 0.4), strung = clamp01((open - 0.9) / 0.6);   // the strings of lights wait behind the closed card
     // Leave room for the outer islands on narrow screens and the lowest island on short ones.
     const spreadX = wide ? Math.min(2.2, 1.55 * W / H) : 1.01;
     const spreadY = wide ? 0.75 : Math.min(1.3, Math.max(1.12, 0.61 * H / W));
@@ -95,7 +95,7 @@ export class Village {
       g.position.set(0, 0, 0).addScaledVector(R, x).addScaledVector(U, y).addScaledVector(D, o.z); g.rotation.y = Math.atan2(D.x, D.z) + o.turn;
       this.ends[i] = view.toPx(this.p.copy(g.position).addScaledVector(U, 1.5 * o.s));
     });
-    STRINGS.forEach(([a, b], s) => { const A = this.ends[a], B = this.ends[b], sag = Math.hypot(A[0] - B[0], A[1] - B[1]) * 0.16; for (let j = 0; j < 33; j++) { const q = j / 32, bulb = j % 4 === 0, lit = Math.sin(time * 2 + j * 1.7 + s) > -0.7; this.lights.set(s * 33 + j, Math.round(A[0] + (B[0] - A[0]) * q), Math.round(A[1] + (B[1] - A[1]) * q - Math.sin(Math.PI * q) * sag), dim > 0.1 ? (bulb ? 3 : 1) * px : 0, this.c[bulb ? (j / 4) % 3 : 1], bulb ? (lit ? 1.3 : 0.75) : 0.55); } });
+    STRINGS.forEach(([a, b], s) => { const A = this.ends[a], B = this.ends[b], sag = Math.hypot(A[0] - B[0], A[1] - B[1]) * 0.16; for (let j = 0; j < 33; j++) { const q = j / 32, bulb = j % 4 === 0, lit = Math.sin(time * 2 + j * 1.7 + s) > -0.7; this.lights.set(s * 33 + j, Math.round(A[0] + (B[0] - A[0]) * q), Math.round(A[1] + (B[1] - A[1]) * q - Math.sin(Math.PI * q) * sag), dim > 0.1 && strung > 0 ? (bulb ? 3 : 1) * px : 0, this.c[bulb ? (j / 4) % 3 : 1], (bulb ? (lit ? 1.3 : 0.75) : 0.55) * strung); } });
     this.lights.touch();
     this.f.forEach(([a, b, c, d], i) => { const f = Math.sin(time * (0.8 + c) + d * 9); this.flies.set(i, Math.round(((a * 2 - 1) * 0.96 + Math.sin(time * 0.35 + d * 7) * 0.05) * hw), Math.round(((b * 2 - 1) * 0.72 - 0.16 + Math.sin(time * 0.5 + c * 8) * 0.03) * hh), f > -0.2 && dim > d * 0.9 ? (f > 0.6 ? 3 : 2) * px : 0, this.c[i % 4 === 3 ? 2 : 0], 1.3); });
     this.flies.touch();
