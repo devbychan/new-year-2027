@@ -78,7 +78,7 @@ export class Stage {
     const out = clamp01(left / OUT), hide = cur ? [...(def.hide ?? []), ...(def.ground ? ['rim'] : [])] : []; this.island.show(hide);
     ground(cur ? [def.ground].flat().filter(Boolean) : [], calm ? 1 : a, out, calm ? 0 : now);
     if (!cur) return; cur.root.visible = true; for (const d of cur.loose) d.visible = true;
-    const s = { a, left, now, calm, out, len: a + left, k: this.view.k, dot: Math.max(1, Math.round(this.view.k)),
+    const s = { item, a, left, now, calm, out, len: a + left, k: this.view.k, dot: Math.max(1, Math.round(this.view.k)),
       pop: (delay = 0, dur = 0.34) => (calm ? 1 : spring((a - delay) / dur)) * out, span: (from, to) => ease((a - from) / (to - from)), px: (v) => this.view.toPx(v) };
     this.couple.props(key); cur.run?.(s);
     this.lamps.forEach((l, i) => { const o = cur.lights[i]; l.intensity = o?.intensity ?? 0; if (o) { l.color.copy(o.color); l.distance = o.distance; l.decay = o.decay; o.updateWorldMatrix(true, false); l.position.setFromMatrixPosition(o.matrixWorld); } });

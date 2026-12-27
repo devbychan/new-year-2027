@@ -1,7 +1,6 @@
-// Summer: a field of lavender, green hills, water cannons, a round sheep in a gold frame, a boat of swimming tubes, the tidal flat.
+// Summer: a field of lavender, green hills, a show with water cannons, a round sheep in a gold frame, a boat of swimming tubes, the tidal flat.
 import { both } from '../couple.js';
 import { ease, clamp01 } from '../../timeline.js';
-import { MORTARS } from '../island.js';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = Math.sin, PI = Math.PI, H = Math.SQRT1_2, LAG = 0.07;
 const near = (r, f, a, b, d) => Math.hypot(r - a, f - b) < d;
@@ -18,8 +17,10 @@ const shoot = (t) => { const up = ease((t - 0.3) / 0.35), d = S(t * 2.4) * 0.012
 const RAIL = 3.45;
 const lean = (t, o) => ({ lx: 0.24, ly: 1.24, lz: 0.62, rx: -0.24, ry: 1.24, rz: 0.62, px: -o * 0.3, pz: RAIL + 0.72 - 2.12, yaw: PI, bend: 0.2, lean: o * (0.05 + S(t * 1.7) * 0.012), hy: o * 1.12 * ease((t - 0.45) / 0.4), hz: o * 0.08, hx: 0.04 + S(t * 2.3 + o) * 0.02, eyes: 'happy', mouth: t > 0.9 ? 'open' : 'smile' });
 
-// ---- splash
-const jump = (t, o, man) => { const q = t * 1.55 + (o > 0 ? 0.32 : 0), h = Math.abs(S(q * PI)); return { ...both(0.56 + S(t * 12 + o) * 0.07, 1.98 + h * 0.06, 0.14), hop: h * 0.44, lean: S(q * PI) * 0.07 * o, hz: S(t * 5 + o) * 0.07, hx: man ? -0.2 : -0.1, px: -0.52 + o * 0.03, eyes: 'happy', mouth: 'open' }; };
+// ---- splash: a show at night. Everything goes by its beat; FIRE is when the water, the fireworks and the paper go off
+const STAGE = 0.75, BEAT = 2.2, FIRE = 0.42, SCREEN = [104, 58];
+const beat = (t) => Math.abs(S(t * BEAT * PI));
+const jump = (t, o, man) => { const q = t * BEAT + (o > 0 ? 0.32 : 0), h = Math.abs(S(q * PI)); return { ...both(0.56 + S(t * 12 + o) * 0.07, 1.98 + h * 0.06, 0.14), hop: h * 0.36, lean: S(q * PI) * 0.07 * o, hz: S(t * 5 + o) * 0.07, hx: man ? -0.2 : -0.1, px: -0.52 + o * 0.03, pz: 0.75, eyes: 'happy', mouth: 'open' }; };
 
 // ---- frame
 const LAND = 0.4, PUFF = 0.72;
@@ -88,30 +89,61 @@ export default {
   },
 
   splash: {
-    ground: [{ kind: 'wet', at: [0, 2.7, 4.6, 3.1], colours: ['#7b8ba6', '#4c98cc', '#a8d4ea'], shine: 1.1 }, { kind: 'water', at: [-1.9, 2.9, 2.2, 1.25], delay: 0.25, colours: ['#4c98cc', '#2f74ac', '#d4ecf6'], shine: 1.2 }], hide: ['mat', 'yut', 'flowers'],
+    light: 'evening', still: true,
+    ground: [{ kind: 'wet', at: [0, 2.7, 4.6, 3.1], colours: ['#34407e', '#4c98cc', '#a8d4ea'], shine: 1.1 }, { kind: 'water', at: [0, 3.0, 2.6, 1.3], delay: 0.35, colours: ['#2f74ac', '#31447f', '#a8d4ea'], shine: 1.2 }], hide: ['mat', 'mortars', 'yut', 'flowers', 'sheep'],
     pair: { both: jump, blend: 0.22 },
     build(k) {
-      const g = front(k), cap = k.wear('him', k.part('splash_cap', null)), own = k.couple.man.head.children[1], bags = [k.couple.man, k.couple.woman].map((p) => { const o = k.part('splash_bag', p.torso); k.couple.own(o); return o; }); k.couple.own({ set visible(on) { if (!on) own.visible = true; } });
-      const crowd = [[-1.35, 4.5, 0], [-0.4, 4.95, 1], [0.6, 5.1, 2], [0.4, 4.1, 0], [-2.1, 3.95, 1], [2.55, 1.7, 1], [1.75, 1.3, 2]].map(([r, f, c], i) => { const m = k.part('splash_fan' + c, g); m.position.set(r, 0, f); m.rotation.y = -r * 0.14; m.i = i; return m; });
-      // four streams, from the mouths of the mortars over their heads
-      const V = k.THREE.Vector3, arcs = [[-2.75, 3.1, 4.7], [-3.0, 2.45, 5.2], [-3.3, 1.75, 5.7], [-3.1, 1.0, 6.1]].map(([r, f, top], i) => { const a = MORTARS[i], b = k.at(r, f, 0.05); return { a, b, top, at: (u, o) => { o.lerpVectors(a, b, u); const h = top - (a.y + b.y) / 2; o.y += 4 * h * u * (1 - u); return o; } }; });
-      const wet = new k.THREE.MeshBasicMaterial({ vertexColors: true, color: new k.THREE.Color(1.5, 1.55, 1.7), side: k.THREE.DoubleSide }), N = 22, drops = k.many('splash_drop', Array.from({ length: N * 4 }, () => [0, 0, 0]), { fine: true }), crowns = arcs.map((q) => { const c = k.part('splash_crown'), r = k.part('splash_ring'); for (const m of [c, r]) { m.material = wet; m.layers.set(3); m.castShadow = false; } c.position.copy(q.b); r.position.copy(q.b); r.position.y = 0.06; return [c, r]; });
-      const spray = k.dots(150), blues = ['#ffffff', '#d4ecf6', '#a8d4ea', '#7cbce0'].map(k.inv), o = new k.THREE.Object3D(), p = new V(), q = new V(), Z = new V(0, 0, 1), clouds = [[-5.0, 2.7, -3.4, 0.95], [4.9, 2.75, -3.6, 0.85]].map(([r, y, f, z]) => { const c = k.part('splash_cloud', g); c.position.set(r, y, f); c.z = z; c.layers.set(3); c.castShadow = false; return c; });
-      drops.material = wet;
+      const V = k.THREE.Vector3, g = front(k), cap = k.wear('him', k.part('splash_cap', null)), own = k.couple.man.head.children[1], bags = [k.couple.man, k.couple.woman].map((p) => { const o = k.part('splash_bag', p.torso); k.couple.own(o); return o; }); k.couple.own({ set visible(on) { if (!on) own.visible = true; } });
+      const plain = (o) => { o.layers.set(3); o.castShadow = o.receiveShadow = false; return o; };
+      // the stage in front of the house, with a screen on it
+      const stage = k.group(g), DECK = 0.71; stage.position.set(0, 0, STAGE); k.part('splash_stage', stage);
+      const edge = plain(k.part('splash_edge', stage)); edge.material = k.glow('#5deff9', 1.3);
+      const [W, HT] = SCREEN, page = Object.assign(document.createElement('canvas'), { width: W, height: HT }), pen = page.getContext('2d', { willReadFrequently: true }), light = new Float32Array(W * HT * 4).fill(1), tex = new k.THREE.DataTexture(light, W, HT, k.THREE.RGBAFormat, k.THREE.FloatType);
+      const lut = Float32Array.from({ length: 256 }, (_, i) => k.inv(`rgb(${i},${i},${i})`).r * 1.15), screen = plain(new k.THREE.Mesh(new k.THREE.PlaneGeometry(4.9, 2.75), new k.THREE.MeshBasicMaterial({ map: tex }))); screen.position.set(0, 2.5, -0.36); stage.add(screen);
+      // blue bars that jump, water that rises, and over them the last word of the place, which only the picture itself knows
+      const paint = (t, word) => {
+        pen.fillStyle = '#1a2050'; pen.fillRect(0, 0, W, HT);
+        for (let i = 0; i < 13; i++) { const h = 8 + 34 * Math.abs(S(t * 7 + i * 1.7)) * (0.5 + 0.5 * beat(t)); pen.fillStyle = i % 2 ? '#31447f' : '#2f74ac'; pen.fillRect(i * 8, HT - h, 7, h); }
+        const up = 10 + 14 * ease((t - FIRE) / 1.1); for (let x = 0; x < W; x++) { const y = Math.round(HT - up + S(x * 0.16 + t * 6) * 3); pen.fillStyle = '#4c98cc'; pen.fillRect(x, y, 1, HT); pen.fillStyle = '#ffffff'; pen.fillRect(x, y, 1, 2); }
+        if (word) { const z = Math.min(28, (W - 20) / word.length) * (0.94 + 0.08 * beat(t)); pen.font = `${z}px Jua, sans-serif`; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.lineJoin = 'round'; pen.lineWidth = 6; pen.strokeStyle = '#1a2050'; pen.strokeText(word, W / 2, 20); pen.fillStyle = Math.floor(t * BEAT * 2) % 2 ? '#fff39c' : '#ffffff'; pen.fillText(word, W / 2, 20); }
+        const d = pen.getImageData(0, 0, W, HT).data; for (let y = 0; y < HT; y++) for (let x = 0; x < W; x++) { const a = (y * W + x) * 4, b = ((HT - 1 - y) * W + x) * 4; for (let c = 0; c < 3; c++) light[b + c] = lut[d[a + c]]; } tex.needsUpdate = true;
+      };
+      // he rides an invisible horse: one hand on the reins, a lasso in the other
+      const singer = k.group(stage); k.part('splash_singer', singer); const [rein, lasso] = [-1, 1].map((q) => { const a = k.part('splash_arm', singer); a.position.set(q * 0.29, 1.0, 0.02); return a; });
+      const crowd = [[-1.35, 4.5, 0], [-0.5, 4.8, 1], [0.5, 4.95, 2], [1.3, 4.5, 0], [0.0, 4.15, 1], [-2.3, 3.4, 2], [2.3, 3.4, 1], [-3.0, 2.75, 0], [3.0, 2.75, 2], [0.0, 5.55, 0]].map(([r, f, c], i) => { const m = k.part('splash_fan' + c, g); m.position.set(r, 0, f); m.rotation.y = -r * 0.14; m.i = i; return m; });
+      const lamps = [['#ff9ec0', -2.3], ['#5deff9', 2.5]].map(([c, r]) => { const l = new k.THREE.PointLight(k.inv(c), 0, 6); l.position.set(r, 2.6, 1.5); stage.add(l); return l; });
+      // six jets straight up from the edge of the deck, the outer ones higher, and one from each side over the people
+      const jets = [-2.9, -2.5, -2.1, 2.1, 2.5, 2.9].map((r) => ({ r, top: 0.6 + Math.abs(r) * 1.65 })), guns = [...jets.map((q) => [q.r, DECK, 0.5]), [-3.25, 0, 1.0], [3.25, 0, 1.0]].map(([x, y, z], i) => { const c = k.part('splash_cannon', stage); c.position.set(x, y, z); if (i > 5) { c.rotation.x = 0.5; c.scale.setScalar(1.5); } return c; });
+      const arcs = [-1, 1].map((q) => { const a = k.at(q * 3.25, STAGE + 1.3, 0.7), b = k.at(q * 2.15, 4.35, 0.05); return { a, b, at: (u, o) => { o.lerpVectors(a, b, u); o.y += 4 * 3.0 * u * (1 - u); return o; } }; });
+      const N = 24, M = 26, wet = new k.THREE.MeshBasicMaterial({ vertexColors: true, color: new k.THREE.Color(1.5, 1.55, 1.7), side: k.THREE.DoubleSide }), drops = k.many('splash_drop', Array.from({ length: 6 * N + 2 * M }, () => [0, 0, 0]), { fine: true }); drops.material = wet;
+      const crowns = arcs.map((q) => ['splash_crown', 'splash_ring'].map((n) => { const m = plain(k.part(n)); m.material = wet; m.position.copy(q.b); m.position.y = 0.06; return m; })), mist = [-1, 1].map((q) => { const c = plain(k.part('splash_cloud', stage)); c.q = q; return c; });
+      // beams from the lamps on the beam over the stage
+      const ray = new k.THREE.CylinderGeometry(0.02, 0.035, 1, 4).translate(0, 0.5, 0), beams = [0, 1, 2, 3, 4, 5].map((i) => { const m = plain(new k.THREE.Mesh(ray, k.glow(['#5deff9', '#ff9ec0', '#a8f0b0'][i % 3], 1.25))); m.position.set(-2.1 + i * 0.84, 4.55, -0.25); stage.add(m); return m; });
+      const spray = k.dots(110), paper = k.dots(70), sparks = k.dots(3 * 84, false, true), hands = k.dots(crowd.length * 2);
+      const blues = ['#ffffff', '#d4ecf6', '#a8d4ea', '#7cbce0'].map(k.inv), bits = ['#ffd84c', '#ff9ec0', '#ffffff', '#5deff9', '#a8f0b0'].map(k.inv), glowing = ['#5deff9', '#ffffff'].map(k.inv), o = new k.THREE.Object3D(), p = new V(), q = new V(), Z = new V(0, 0, 1);
+      const put = (id, w) => { q.sub(p).normalize(); o.position.copy(p); o.quaternion.setFromUnitVectors(Z, q); w = Math.max(1e-4, w); o.scale.set(w, w, w * 1.5); o.updateMatrix(); drops.setMatrixAt(id, o.matrix); };
+      const bursts = [[-3.9, 5.5, 0, '#ffd98a'], [3.9, 5.7, 0.3, '#ff9ec0'], [0.1, 6.1, 0.65, '#5deff9']].map(([r, y, at, c]) => ({ p: k.at(r, 0, y), at: FIRE + at, c: k.inv(c) })); let fired = 0;
       return (s) => {
-        const t = s.calm ? 1.2 : s.a, reach = clamp01((t - 0.08) / 0.5), on = s.out;
-        arcs.forEach((arc, j) => {
-          for (let i = 0; i < N; i++) { const u = (i / N + t * 1.35 + j * 0.03) % 1, id = j * N + i; arc.at(u, p); arc.at(Math.min(1.02, u + 0.02), q).sub(p).normalize(); o.position.copy(p); o.quaternion.setFromUnitVectors(Z, q); const w = u < reach ? (0.72 + 0.55 * u + S(id * 4.1) * 0.22) * on : 0; o.scale.set(Math.max(1e-4, w), Math.max(1e-4, w), Math.max(1e-4, w * 1.5)); o.updateMatrix(); drops.setMatrixAt(id, o.matrix); }
-          const hit = clamp01((t - 0.5 - j * 0.03) / 0.15) * on, [c, r] = crowns[j], w = (t * 2.2 + j * 0.3) % 1; c.scale.set(1.15 * hit, (0.7 + 0.5 * Math.abs(S(t * 9 + j))) * hit, 1.15 * hit); r.scale.set(hit * (0.3 + w * 0.45), 1, hit * (0.3 + w * 0.45)); c.visible = r.visible = hit > 0.01;
-        }); drops.instanceMatrix.needsUpdate = true;
-        for (let i = 0; i < 150; i++) {
-          const arc = arcs[i % 4], u = (i * 0.618 + t * 1.1) % 1, r1 = S(i * 12.9), r2 = S(i * 7.7); let live = u < reach && on > 0.9;
-          if (i % 3 === 0) { arc.at(1, p); const e = (t * 1.7 + i * 0.37) % 1; live = t > 0.6 && on > 0.9; const [x, y] = s.px(p); spray.set(i, Math.round(x + r1 * e * 26 * s.k), Math.round(y + (e * (1 - e) * 4 * 24 * Math.abs(r2)) * s.k), live ? s.dot * (i % 2 ? 2 : 1) : 0, blues[i % 3], 1.05); }
-          else { arc.at(u, p); const [x, y] = s.px(p); spray.set(i, Math.round(x + r1 * (3 + 11 * u) * s.k), Math.round(y + r2 * 5 * s.k - Math.abs(r1) * u * 16 * s.k), live ? s.dot * (i % 4 ? 1 : 2) : 0, blues[i % 4], 1.05); }
-        } spray.touch();
-        const on1 = s.out > 0.5 && t > 0.06; own.visible = !on1; cap.rotation.y = -0.42; cap.scale.setScalar(on1 ? 0.9 + 0.1 * Math.min(1.4, s.pop(0.06, 0.25)) : 1e-3); for (const b of bags) b.scale.setScalar(Math.max(1e-3, s.pop(0.05)));
-        for (const m of crowd) { m.scale.setScalar(Math.max(1e-3, 1.1 * s.pop(0.04 + m.i * 0.035))); m.position.y = Math.abs(S(s.now * 4.6 + m.i * 1.3)) * 0.2 * on; m.rotation.z = S(s.now * 4.6 + m.i) * 0.06; }
-        clouds.forEach((c, i) => { c.scale.setScalar(Math.max(1e-3, c.z * s.pop(0.05 + i * 0.08))); c.position.y = 2.72 + S(s.now + i * 2) * 0.05; });
+        const t = s.calm ? 1.2 : s.a, on = s.out, wetT = t - FIRE, pulse = beat(t), rise = s.pop(0, 0.3); singer.visible = rise > 0.5;
+        stage.scale.set(1, Math.max(1e-3, rise), 1); paint(t, s.item?.place?.split(' ').pop()); edge.material.color.copy(k.inv(Math.floor(t * BEAT * 2) % 2 ? '#ff9ec0' : '#5deff9')).multiplyScalar(1.3);
+        const arrive = clamp01((t - 0.12) / 0.26); singer.position.set(1.25 + S(t * BEAT * PI) * 0.12, DECK + S(arrive * PI) * 0.9 + pulse * 0.2, 0.2); singer.scale.setScalar(Math.max(1e-3, 1.3 * ease(arrive * 2))); singer.rotation.z = S(t * BEAT * PI) * 0.08;
+        rein.rotation.set(1.25 + pulse * 0.25, 0, -0.35); lasso.rotation.set(Math.cos(t * 13) * 0.4, 0, -0.35 + S(t * 13) * 0.4);
+        lamps.forEach((l, i) => (l.intensity = on * (i === Math.floor(t * BEAT) % 2 ? 3.2 : 1.2))); guns.forEach((c, i) => { c.visible = rise > 0.5; });
+        jets.forEach((j, n) => { const go = clamp01(wetT / 0.32), high = j.top * (0.78 + 0.22 * Math.abs(S(t * BEAT * PI + n * 0.5)));
+          const way = (u, i, v) => v.copy(k.at(j.r + S(i * 5.3) * 0.5 * u * u, STAGE + 0.5 + Math.cos(i * 3.1) * 0.35 * u, DECK + 0.5 + high * (1 - (2 * u - 1) ** 2) - (u > 0.5 ? (u - 0.5) * 0.9 : 0)));
+          for (let i = 0; i < N; i++) { const u = (i / N + t * 1.15) % 1; way(u, i, p); way(u + 0.02, i, q); put(n * N + i, u / 0.5 < go * 2 && wetT > 0 ? (u < 0.5 ? 0.95 : 0.7) * (1 - 0.35 * u) * on : 0); } });
+        arcs.forEach((arc, n) => { const go = clamp01(wetT / 0.5); for (let i = 0; i < M; i++) { const u = (i / M + t * 1.3) % 1; arc.at(u, p); arc.at(u + 0.02, q); put(6 * N + n * M + i, u < go ? (0.7 + 0.5 * u) * on : 0); }
+          const hit = clamp01((wetT - 0.45) / 0.15) * on, [c, r] = crowns[n], w = (t * 2.2 + n * 0.3) % 1; c.scale.set(1.15 * hit, (0.7 + 0.5 * Math.abs(S(t * 9 + n))) * hit, 1.15 * hit); r.scale.set(hit * (0.3 + w * 0.45), 1, hit * (0.3 + w * 0.45)); c.visible = r.visible = hit > 0.01; });
+        drops.instanceMatrix.needsUpdate = true;
+        // fine drops come down over everyone
+        for (let i = 0; i < 110; i++) { const u = (i * 0.618 + t * 0.95) % 1, [x, y] = s.px(p.copy(k.at(S(i * 12.9) * 3.4, 1 + ((i * 0.37) % 1) * 4, 4.6 * (1 - u * u)))); spray.set(i, Math.round(x), Math.round(y), wetT > 0.3 && on > 0.9 ? s.dot * (i % 4 ? 1 : 2) : 0, blues[i % 4], 1.05); } spray.touch();
+        for (let i = 0; i < 70; i++) { const e = (wetT - 0.15 - (i % 5) * 0.05) / 1.9, side = i % 2 ? 1 : -1, out = 1 - Math.exp(-5 * Math.max(0, e)); const [x, y] = s.px(p.copy(k.at(side * (3.0 - out * 3.2 * ((i * 0.618) % 1)) + S(t * 4 + i) * 0.12, 1.2 + out * 2.4 * ((i * 0.37) % 1), 1.2 + out * (3.2 + 1.6 * S(i * 7.7)) - 3.4 * Math.max(0, e) ** 2))); paper.set(i, Math.round(x), Math.round(y), e > 0 && e < 1 && on > 0.9 ? s.dot * (S(t * 11 + i * 2) > -0.3 ? 2 : 1) : 0, bits[i % 5], 1.15); } paper.touch();
+        bursts.forEach((b, n) => { const e = (t - b.at) / 0.95, far = (1 - Math.exp(-3.4 * Math.max(0, e))) * 31, [x, y] = s.px(b.p); for (let i = 0; i < 84; i++) { const ring = i % 3, a = (i % 42) * 2.4, d = far * [1, 0.68, 0.36][ring] * (i < 42 ? 1 : 0.86); sparks.set(n * 84 + i, Math.round(x + Math.cos(a) * d * s.k), Math.round(y + (S(a) * d - 7 * Math.max(0, e) ** 2) * s.k), e > 0 && e < 1 && on > 0.9 && !(e > 0.6 && (i + Math.floor(t * 14)) % 2) ? s.dot * (e < 0.6 && i < 42 ? 3 : 2) : 0, e < 0.12 ? blues[0] : b.c, 1.5); } }); sparks.touch();
+        beams.forEach((m, i) => { const a = (i - 2.5) * 0.3 + S(t * 3.2 + i * 0.5) * 0.35; m.rotation.set(0.15, 0, -a); m.scale.set(1, Math.max(1e-3, 2.7 * s.pop(0.25, 0.2)), 1); m.visible = on > 0.5 && t > 0.25; });
+        mist.forEach((c) => { const w = wetT * 0.9 + (c.q > 0 ? 0.4 : 0), z = wetT > 0 ? Math.min(1, wetT * 4) * on : 0; c.scale.set(0.8 * z + 1e-3, 0.45 * z + 1e-3, 0.5 * z + 1e-3); c.position.set(c.q * (3.1 + 0.12 * S(w * 5)), 0.15 + 0.06 * S(w * 7), 1.2); });
+        const mine = s.out > 0.5 && t > 0.06; own.visible = !mine; cap.rotation.y = -0.42; cap.scale.setScalar(mine ? 0.9 + 0.1 * Math.min(1.4, s.pop(0.06, 0.25)) : 1e-3); for (const b of bags) b.scale.setScalar(Math.max(1e-3, s.pop(0.05)));
+        for (const m of crowd) { const h = Math.abs(S(t * BEAT * PI + m.i * 0.4)); m.scale.setScalar(Math.max(1e-3, s.pop(0.04 + m.i * 0.03))); m.position.y = h * 0.22 * on; m.rotation.z = S(t * BEAT * PI + m.i) * 0.07; for (const e of [0, 1]) { const [x, y] = s.px(p.copy(k.at(m.position.x + (e ? 0.38 : -0.38), m.position.z, m.position.y + 1.16))); hands.set(m.i * 2 + e, Math.round(x), Math.round(y), on > 0.9 && t > 0.4 && (m.i + e) % 2 ? s.dot * 3 : 0, glowing[(m.i + Math.floor(t * BEAT * 2)) % 2], 1.5); } } hands.touch();
+        if (!s.calm) { const n = bursts.filter((b) => t >= b.at).length; if (n > fired && t - bursts[n - 1].at < 0.2) k.sound.bang(n === 1 ? 0.3 : 0.16, [-0.5, 0.5, 0][n - 1]); fired = n; }
       };
     },
   },
