@@ -49,7 +49,7 @@ const FILM = [
   { at: T.dawn + 0.6, pose: 'back', blend: 1.3 }, { at: T.turn - 0.2, pose: 'stand', blend: 1.2 }, { at: T.bow, pose: 'sebae', blend: 0.45 }, { at: T.ask, pose: 'ask', blend: 0.5 },
 ];
 
-function sample(seg, t, o, man) { return { ...BASE, ...POSES[seg.pose](Math.max(0, t - seg.at), o, man) }; }
+function sample(seg, t, o, man) { return { ...BASE, ...POSES[seg.pose](Math.max(0, t - (seg.t0 ?? seg.at)), o, man) }; }
 function mix(a, b, k) { const p = { eyes: k > 0.5 ? b.eyes : a.eyes, mouth: k > 0.5 ? b.mouth : a.mouth, bills: k > 0.5 ? b.bills : a.bills }; for (const q of KEYS) p[q] = lerp(a[q], b[q], k); return p; }
 export function poseAt(list, t, o, man) {
   let i = 0; while (i + 1 < list.length && t >= list[i + 1].at) i++;
@@ -128,7 +128,7 @@ export class Couple {
   update(t, phase, pt, now, facing) {
     for (const p of [this.man, this.woman]) {
       const lag = p.man ? 0 : 0.07;
-      const list = phase === 'cover' ? [{ at: -9, pose: 'wave' }] : phase === 'film' ? FILM : phase === 'dance' ? [{ at: -9, pose: 'ask' }, { at: 0, pose: 'dance', blend: 0.4 }] : phase === 'end' ? [{ at: -DANCE, pose: 'dance' }, { at: 0, pose: 'heart', blend: 0.6 }] : [{ at: -0.7, pose: 'ask' }];
+      const list = phase === 'cover' ? [{ at: -9, pose: 'wave' }] : phase === 'film' ? FILM : phase === 'year' ? this.year : phase === 'dance' ? [{ at: -9, pose: 'ask' }, { at: 0, pose: 'dance', blend: 0.4 }] : phase === 'end' ? [{ at: -DANCE, pose: 'dance' }, { at: 0, pose: 'heart', blend: 0.6 }] : [{ at: -0.7, pose: 'ask' }];
       const q = poseAt(list, (phase === 'film' ? t : phase === 'cover' ? now : pt) - lag, p.o, p.man);
       const inward = 0.16 * (1 - q.kneel) * Math.max(0, Math.cos(q.yaw));
       p.root.rotation.y = facing - p.o * inward;

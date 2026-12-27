@@ -7,22 +7,33 @@ import { PixelPipeline, PERSON } from './engine/pixel.js';
 import { PALETTES } from './engine/palettes.js';
 import { View, SHOTS, mixShot } from './engine/view.js';
 import { Sound } from './engine/audio.js';
-import { LOOKS_BY_NAME, mixLook } from './world/looks.js';
+import { LOOKS_BY_NAME, YEAR, mixLook } from './world/looks.js';
 import { Sky, Dots } from './world/sky.js';
 import { Fireworks } from './world/fireworks.js';
 import { Island, Money, MORTARS } from './world/island.js';
 import { Couple } from './world/couple.js';
+import { Seasons } from './world/seasons.js';
+import { Photos } from './recap/photos.js';
+import { Recap, Album } from './recap/recap.js';
 import { UI } from './ui/ui.js';
 import { decode } from './personal.js';
 import { script } from './content/messages.js';
 import { T, DANCE, CAMERA, LOOKS, BURSTS, between, clamp01 } from './timeline.js';
 
 const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const words = script(decode(location.hash)), sound = new Sound();
-// where we are: cover, film (t runs), ask, dance, end (each with its own clock, pt)
+const card = decode(location.hash), words = script(card), sound = new Sound();
+// where we are: cover, film (t runs), year (the pictures; t stands still, pt runs), ask, dance, end (each with its own clock, pt)
 const at = { phase: 'cover', t: 0, pt: 0, now: 0 };
 const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last) => (last ? sound.poof() : sound.boing()), mute: (m) => sound.mute(m) });
 addEventListener('hashchange', () => location.reload());
+
+// the pictures of the year, if the link has the key to them
+const photos = new Photos(card.key); let recap = null, album = null, seen = false;
+const opened = photos.open().then((ok) => {
+  if (!ok) return; recap = new Recap(photos, sound); album = new Album(photos); photos.load();
+  document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.onclick = () => album.open(b);
+  document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월누르면다음꾹멈춤닫기사진첩').catch(() => {});
+});
 
 const canvas = document.getElementById('view');
 let world = null;
@@ -52,14 +63,15 @@ async function boot() {
   const S = THREE.MathUtils, hemi = new THREE.HemisphereLight(), key = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(), rim = new THREE.DirectionalLight(), flash = new THREE.DirectionalLight(0xffffff, 0);
   key.castShadow = true; key.shadow.mapSize.set(1536, 1536); Object.assign(key.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 1, far: 40 }); key.shadow.bias = -0.001; key.shadow.normalBias = 0.05;
   scene.add(hemi, key, fill, rim, flash);
-  const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene);
+  const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene), seasons = new Seasons(view, scene);
   scene.traverse((o) => { if (o.isLight) o.layers.enableAll(); });                 // the grass is drawn in its own pass
   const V = (x, y, z) => new THREE.Vector3(x, y, z), flatDir = V(0, 0, 0);
-  const heart = new Dots(12 * 60); view.front.add(heart); heart.position.z = 12;
+  const NONE = [0, 0, 0, 0, 0], heart = new Dots(12 * 60); view.front.add(heart); heart.position.z = 12;
   world = { renderer, pipe, view, scene, fw, sky, couple };
 
   function shotNow() {
     if (at.phase === 'dance' || at.phase === 'end') return SHOTS.ask;
+    if (at.phase === 'year' && recap) return mixShot(SHOTS.wide, SHOTS.year, recap.season(at.pt).into);
     const [a, b, k] = between(CAMERA, at.t); return mixShot(SHOTS[a.shot], SHOTS[b.shot], k);
   }
   function hearts(on, look) {
@@ -73,15 +85,17 @@ async function boot() {
   }
 
   function draw() {
-    const { t, pt, now } = at, film = at.phase === 'cover' || at.phase === 'film';
-    const [la, lb, lk] = between(LOOKS, t), look = mixLook(LOOKS_BY_NAME[la.look], LOOKS_BY_NAME[lb.look], lk);
+    const { t, pt, now } = at, year = at.phase === 'year' && recap ? recap.season(pt) : null, film = at.phase === 'cover' || at.phase === 'film' || year;
+    const [la, lb, lk] = between(LOOKS, t); let look = mixLook(LOOKS_BY_NAME[la.look], LOOKS_BY_NAME[lb.look], lk);
+    if (year) { const there = mixLook(LOOKS_BY_NAME[YEAR[year.from]], LOOKS_BY_NAME[YEAR[year.to]], year.k); if (year.into < 1) look = Object.assign(mixLook({ ...look, palette: 'night' }, { ...there, palette: YEAR[year.to] === 'polar' ? 'polar' : 'seasons' }, year.into)); else look = there; }
+    seasons.update(year ? year.w.map((x) => x * year.into) : NONE, now, year ? recap.visitor(pt) : 0, CALM); if (year) recap.draw(pt);
     const shot = shotNow(); view.apply(shot);
     const F = flatDir.set(view.dir.x, 0, view.dir.z).normalize(), R = view.right;
     hemi.color.copy(look.hemiSky); hemi.groundColor.copy(look.hemiGround); hemi.intensity = look.hemi;
     key.color.copy(look.key); key.intensity = look.keyI; key.position.set(0, 11, 0).addScaledVector(R, -9).addScaledVector(F, 5); key.shadow.intensity = 0.66;
     fill.color.copy(look.fill); fill.intensity = look.fillI; fill.position.copy(view.dir).multiplyScalar(20);
     rim.color.copy(look.rim); rim.intensity = look.rimI; rim.position.set(0, 7, 0).addScaledVector(R, 4).addScaledVector(F, -11);
-    couple.update(t, at.phase, pt, now, S.degToRad(shot.yaw + view.drag * 0));
+    couple.year = recap?.poses; couple.update(t, at.phase, pt, now, S.degToRad(shot.yaw + view.drag * 0));
     const zoom = SHOTS.wide.w / shot.w, mort = MORTARS.map((m) => view.toPx(m)), hands = couple.hands().map((h) => view.toPx(h));
     sky.update(t, now, look, zoom, hands, mort[0], CALM);
     flash.intensity = fw.update(t, now, mort) * (look.stars > 0.3 ? 0.9 : 0.25); flash.color.copy(fw.tint); flash.position.set(0, 9, 0).addScaledVector(F, 3);
@@ -106,13 +120,13 @@ async function boot() {
   });
   draw();
   try { await Promise.race([document.fonts.load('20px Jua', words.cover.join('') + words.ask), new Promise((r) => setTimeout(r, 2500))]); } catch {}
-  ui.ready();
+  ui.ready(); if (card.key) opened.then(() => recap && setTimeout(() => { pipe.palette('seasons'); setTimeout(() => pipe.palette('polar'), 60); }, 400));   // worked out ahead, while the cover is up
 
   // drag to look round, tap for fireworks at night, petals by day, a hop from either of them
-  let down = null;
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, d: view.drag, moved: false }; canvas.setPointerCapture?.(e.pointerId); });
+  let down = null, held = 0;                    // in the pictures: a tap goes on, holding stops them
+  canvas.addEventListener('pointerdown', (e) => { if (at.phase === 'year') { held = performance.now(); recap.held = true; canvas.setPointerCapture?.(e.pointerId); return; } down = { x: e.clientX, y: e.clientY, d: view.drag, moved: false }; canvas.setPointerCapture?.(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 9) down.moved = true; if (down.moved && at.phase !== 'cover') world.want = S.clamp(down.d - (dx / innerWidth) * 90, -38, 38); });
-  const lift = (e) => { if (down && !down.moved && at.phase !== 'cover' && e.type === 'pointerup') { const x = e.clientX / view.s - view.W / 2, y = view.H / 2 - e.clientY / view.s; if (at.t > T.fire && at.t < T.dawn - 1) fw.tap(x, y, at.now); else if (at.t > T.turn) { sky.petalBurst(x, y, at.now); sound.pop(); } } down = null; world.want = 0; };
+  const lift = (e) => { if (held) { const short = performance.now() - held < 280; held = 0; if (recap) { recap.held = false; if (short && e.type === 'pointerup' && at.phase === 'year') at.pt = recap.skip(at.pt); } return; } if (down && !down.moved && at.phase !== 'cover' && e.type === 'pointerup') { const x = e.clientX / view.s - view.W / 2, y = view.H / 2 - e.clientY / view.s; if (at.t > T.fire && at.t < T.dawn - 1) fw.tap(x, y, at.now); else if (at.t > T.turn) { sky.petalBurst(x, y, at.now); sound.pop(); } } down = null; world.want = 0; };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 }
 
@@ -126,30 +140,32 @@ let cue = 0;
 function open() {
   sound.start(); sound.sparkle(0.05); sound.loop('box', 0.42, 2);
   if (!world) return ui.still();
-  at.phase = 'film'; at.t = 0; cue = 0;
+  at.phase = 'film'; at.t = 0; cue = 0; seen = false;
 }
 function go(phase) {
-  at.phase = phase; at.pt = 0; ui.phase(phase);
+  at.phase = phase; at.pt = 0; ui.phase(phase); if (phase === 'year') { seen = true; recap.start(); } else if (recap?.on) recap.stop();
   if (phase === 'ask') sound.fanfare();
   if (phase === 'dance') { sound.stop('box', 0.5); sound.stop('birds', 0.5); sound.loop('polka', 0.62, 0.2); sound.sparkle(0.08); }
   if (phase === 'end') { sound.loop('polka', 0.2, 1.2); sound.fanfare(); }
 }
-function again() { sound.stop('polka', 0.6); sound.stop('birds', 0.5); sound.loop('box', 0.42, 2); ui.reset(); if (!world) return ui.still(); at.phase = 'film'; at.t = at.pt = 0; cue = 0; }
+function again() { sound.stop('polka', 0.6); sound.stop('birds', 0.5); sound.loop('box', 0.42, 2); ui.reset(); if (!world) return ui.still(); at.phase = 'film'; at.t = at.pt = 0; cue = 0; seen = false; }
 
 function step(dt) {
-  at.now += dt; at.pt += dt;
+  at.now += dt; at.pt = at.phase === 'year' ? recap.step(at.pt, dt) : at.pt + dt;
   if (world) { const w = world.want ?? 0, v = world.view; v.drag += (w - v.drag) * Math.min(1, dt * (w ? 12 : 3)); if (Math.abs(v.drag) < 0.05 && !w) v.drag = 0; }
   if (at.phase === 'film') {
     at.t += dt;
     while (cue < cues.length && at.t >= cues[cue][0]) cues[cue++][1]();
+    if (at.t >= T.pray && !seen && recap) { at.t = T.pray; go('year'); }
     if (at.t >= T.ask + 0.7) go('ask');
   }
+  if (at.phase === 'year' && at.pt >= recap.end) { go('film'); at.t = T.pray; }
   if (at.phase === 'dance' && at.pt > DANCE) go('end');
-  ui.time(at.phase, at.t, at.now);
+  ui.time(at.phase, at.t, at.pt);
 }
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 addEventListener('pointerup', () => sound.wake());
 
 // for checking: ?t=22 jumps, ?phase=dance&p=3 goes to the scenes after the film, ?hold stops the clock
-window.__ny = { at, seek(t, phase = 'film', p = 0) { ui.skipCover(); Object.assign(at, { phase, t: phase === 'film' ? t : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.now); world?.draw?.(); }, get world() { return world; } };
+window.__ny = { at, get recap() { return recap; }, seek(t, phase = 'film', p = 0) { ui.skipCover(); seen = t >= T.pray; if (phase === 'year') { if (at.phase !== 'year') recap.start(); seen = true; } else if (recap?.on) recap.stop(); Object.assign(at, { phase, t: phase === 'film' ? t : phase === 'year' ? T.pray : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.pt); world?.draw?.(); }, get world() { return world; } };
 if (Q.has('t') || Q.has('phase')) { const wait = setInterval(() => { if (world?.draw) { clearInterval(wait); window.__ny.seek(+Q.get('t') || 0, Q.get('phase') || 'film', +Q.get('p') || 0); document.title = 'ready'; } }, 30); }

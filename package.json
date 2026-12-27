@@ -7,6 +7,7 @@
     "dev": "vite --host --port 5227",
     "build": "vite build",
     "preview": "vite preview --host --port 5227",
+    "photos": "node tools/photos.mjs",
     "single": "node tools/preview.mjs",
     "model": "${BLENDER:-blender} -b --factory-startup --python blender/build.py && npm run pack",
     "pack": "node blender/pack.mjs"

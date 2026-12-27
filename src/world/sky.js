@@ -143,7 +143,7 @@ export class Sky {
 
     const aside = span(t, 12.4, 18.5), sink = span(t, 26, 36);
     this.moon.position.set(Math.round((0.52 + 0.32 * aside) * hw), Math.round((0.8 - 0.52 * aside - 0.5 * sink) * hh), 0);
-    this.moon.visible = t < 37;
+    this.moon.visible = t < 37 && look.stars > 0.45;
     const rise = clamp01((t - T.sun) / 8), up = 1 - (1 - rise) ** 2;
     this.sun.visible = t > T.sun - 0.2;
     const wide = W > H, sk = K * (wide ? 0.76 : 1), low = span(t, T.ask - 1.3, T.ask + 0.6); this.sun.scale.set(sk, sk, 1);                                    // out of the way of the big letters, behind the roof

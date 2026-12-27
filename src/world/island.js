@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { inv } from './looks.js';
 import { Dots, rng } from './sky.js';
+import { seasonal } from './seasons.js';
 import { T, ease, clamp01 } from '../timeline.js';
 
 const LAMPS = [[-0.35, 1.95, 3.5], [3.5, 1.95, -0.35]];
@@ -13,13 +14,14 @@ export class Island {
     this.paper = new THREE.MeshBasicMaterial(); this.red = new THREE.MeshBasicMaterial(); this.blue = new THREE.MeshBasicMaterial();
     parts.paper.material = this.paper; parts.lamp_red.material = this.red; parts.lamp_blue.material = this.blue;
     for (const n of ['paper', 'lamp_red', 'lamp_blue']) parts[n].castShadow = false;
+    parts.island.material = seasonal(parts.island.material.clone());
     scene.add(parts.island, parts.paper, parts.lamp_red, parts.lamp_blue);
 
     this.lamps = LAMPS.map(([x, y, z]) => { const l = new THREE.PointLight(0xffa04c, 0, 5.5); l.position.set(x + 0.35, y + 0.1, z + 0.35); scene.add(l); return l; });
     this.door = new THREE.PointLight(0xffb45c, 0, 5); this.door.position.set(-1.2, 1.3, -0.15); scene.add(this.door);
 
     const r = rng(5), g = new THREE.ConeGeometry(0.045, 0.34, 3); g.translate(0, 0.17, 0);
-    const n = 1750, m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ flatShading: true }), n), o = new THREE.Object3D(), c = new THREE.Color();
+    const n = 1750, m = new THREE.InstancedMesh(g, seasonal(new THREE.MeshLambertMaterial({ flatShading: true }), true), n), o = new THREE.Object3D(), c = new THREE.Color();
     for (let i = 0; i < n;) {
       const x = r() * 8.9 - 4.45, z = r() * 8.9 - 4.45;
       const yard = Math.hypot(x * 0.92, z - 1.2) + 0.28 * Math.sin(x * 3.1 + z) + 0.2 * Math.sin(z * 4.3 - x) < 3.2, house = Math.abs(x + 1.5) < 2.6 && Math.abs(z + 2.55) < 1.75, stand = Math.abs(x - 2.75) < 1.05 && Math.abs(z + 2.95) < 0.9 || Math.abs(x - 4) < 0.3 && Math.abs(z - 1.09) < 1;
@@ -30,7 +32,7 @@ export class Island {
     m.layers.set(3); m.receiveShadow = true; scene.add(m);                    // layer 3: no outline round every blade
 
     // small flowers here and there in the grass
-    const fg = new THREE.OctahedronGeometry(0.07, 0); fg.translate(0, 0.3, 0); const fl = new THREE.InstancedMesh(fg, new THREE.MeshLambertMaterial({ flatShading: true }), 54);
+    const fg = new THREE.OctahedronGeometry(0.07, 0); fg.translate(0, 0.3, 0); const fl = new THREE.InstancedMesh(fg, seasonal(new THREE.MeshLambertMaterial({ flatShading: true }), true), 54);
     for (let i = 0; i < 54;) { const x = r() * 8.7 - 4.35, z = r() * 8.7 - 4.35; if (Math.hypot(x * 0.92, z - 1.2) < 3.45 || (Math.abs(x + 1.5) < 2.8 && Math.abs(z + 2.55) < 1.9) || (Math.abs(x - 2.75) < 1.15 && Math.abs(z + 2.95) < 1)) continue; o.position.set(x, 0, z); o.rotation.set(0, r() * 3, 0); o.scale.setScalar(0.8 + r() * 0.5); o.updateMatrix(); fl.setMatrixAt(i, o.matrix); fl.setColorAt(i, c.set([0xffffff, 0xffd45e, 0xff9ab8][i % 3])); i++; }
     fl.layers.set(3); scene.add(fl);
 
