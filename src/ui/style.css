@@ -8,7 +8,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @supports not (height: 1svh) { #ui { --s: min(1vw, 0.62vh); } }
 #ui button { pointer-events: auto; }
 #ui section { position: absolute; inset: 0; }
-.ink, #caption, #coverText, #endSign, #loadText { text-shadow: 2px 0 var(--e), -2px 0 var(--e), 0 2px var(--e), 0 -2px var(--e), 1.5px 1.5px var(--e), -1.5px 1.5px var(--e), 1.5px -1.5px var(--e), -1.5px -1.5px var(--e), 0 5px var(--e); }
+#caption, #coverText, #endSign, #loadText { text-shadow: 2px 0 var(--e), -2px 0 var(--e), 0 2px var(--e), 0 -2px var(--e), 1.5px 1.5px var(--e), -1.5px 1.5px var(--e), 1.5px -1.5px var(--e), -1.5px -1.5px var(--e), 0 5px var(--e); }
 #caption, #coverText { position: absolute; left: 4%; right: 4%; top: calc(env(safe-area-inset-top) + 17%); text-align: center; font-weight: 400; font-size: calc(var(--s) * 7.6); line-height: 1.32; }
 #caption span, #coverText span { display: block; }
 #caption span { word-break: keep-all; text-wrap: balance; }
@@ -19,9 +19,9 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #caption span { opacity: 0; transform: translateY(0.5em); }
 #caption.in span { opacity: 1; transform: none; transition: opacity .3s, transform .45s cubic-bezier(.2, 1.6, .4, 1); }
 #caption.in span + span { transition-delay: .16s; }
-#caption.out span { opacity: 0; transition: opacity .28s; }
+#caption.out span { opacity: 0; transform: none; transition: opacity .28s; }   /* fades where it stands */
 #coverText span + span { font-size: 0.78em; }
-.btn, #open, #again, #yes, #no { font: inherit; border: 0; border-radius: 6px; cursor: pointer; color: #2b3a7c; background: #fff; box-shadow: 0 5px 0 #0003, inset 0 -5px 0 #d8e2f4; font-size: calc(var(--s) * 5.6); padding: .62em 1.5em .7em; min-height: 52px; }
+#open, #again, #yes, #no { font: inherit; border: 0; border-radius: 6px; cursor: pointer; color: #2b3a7c; background: #fff; box-shadow: 0 5px 0 #0003, inset 0 -5px 0 #d8e2f4; font-size: calc(var(--s) * 5.6); padding: .62em 1.5em .7em; min-height: 52px; }
 #ui button:active { translate: 0 3px; }
 #ui button:focus-visible { outline: 4px solid #ffd98a; outline-offset: 3px; }
 #open, #again { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 10%); transform: translateX(-50%); white-space: nowrap; }
@@ -38,7 +38,13 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @keyframes wob { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
 #yes, #no { position: absolute; font-size: calc(var(--s) * 7.6); width: calc(var(--s) * 37); padding-inline: 0; bottom: calc(env(safe-area-inset-bottom) + 8%); animation: rise .4s .45s both; }
 #yes { left: calc(50% - var(--s) * 39); background: #dc4456; color: #fff; box-shadow: 0 6px 0 #0003, inset 0 -6px 0 #a82f42; transition: left .4s, width .4s, font-size .4s; }
-#no { left: calc(50% + var(--s) * 2); }
+#no { left: calc(50% + var(--s) * 2); animation: rise .4s .45s both, tempt 2.4s 1.5s infinite; }
+/* a hand taps "no" and the button hops, so that somebody tries it and sees it run; both stop at the first try */
+#no .point { position: absolute; right: calc(var(--s) * -2.5); top: 56%; width: calc(var(--s) * 10); animation: appear .3s 1.2s both, tap 2.4s 1.5s infinite; }
+#no.run .point { display: none; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes tap { 0%, 100% { translate: 0 0; } 14% { translate: 3px 10px; } 24% { translate: -3px -7px; } 34%, 48% { translate: 3px 10px; } 58% { translate: -3px -7px; } 72% { translate: 0 0; } }
+@keyframes tempt { 0%, 20%, 54%, 86%, 100% { translate: 0 0; rotate: 0deg; } 24%, 58% { translate: 0 4px; rotate: 0deg; } 34% { translate: 0 -5px; rotate: 0deg; } 42% { translate: 0 0; } 66% { translate: 0 -13px; rotate: -4deg; } 74% { translate: 0 0; rotate: 4deg; } 80% { translate: 0 -3px; rotate: -2deg; } }
 #no.run { bottom: auto; left: 0; top: 0; width: var(--w); transform: translate(var(--x), var(--y)) rotate(var(--r)); transition: transform .24s cubic-bezier(.3, 1.4, .5, 1); animation: none; }
 #no.gone { transform: translate(var(--x), var(--y)) rotate(300deg) scale(0); transition: transform .5s cubic-bezier(.6, -.5, .7, .2); pointer-events: none; }
 .solo #yes { left: calc(50% - var(--s) * 30); width: calc(var(--s) * 60); font-size: calc(var(--s) * 9); }
@@ -68,7 +74,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @keyframes catch { 0%, 100% { opacity: 0; } 50% { opacity: .32; } }
 @keyframes breathe { from { opacity: .85; } to { opacity: .5; } }
 #loadText { position: absolute; left: 4%; right: 4%; top: calc(39% + var(--c) * 44); text-align: center; font-size: calc(var(--s) * 6.6); line-height: 1.32; }
-@media (prefers-reduced-motion: reduce) { #askTitle, #open:not(:disabled), .lamp.next .lit, .lamp.on i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #askTitle, #no, #no .point, #open:not(:disabled), .lamp.next .lit, .lamp.on i { animation: none; } }
 @media (orientation: landscape) { #gate { --cy: 46.8%; height: calc(var(--s) * 86); } #caption, #coverText { top: calc(env(safe-area-inset-top) + 5.5%); } #askTitle, #endText { top: calc(env(safe-area-inset-top) + 5%); } #askTitle { font-size: calc(var(--s) * 19); } #endText { font-size: calc(var(--s) * 8); } }
 /* the shorter the screen, the higher the words, so that they stay clear of the roof */
 @media (orientation: portrait) { #caption, #coverText { top: calc(env(safe-area-inset-top) + clamp(9%, 44.4% - 54.8vw, 17%)); } #askTitle { top: calc(env(safe-area-inset-top) + clamp(5%, 22.8% - 27.6vw, 9%)); } #endText { top: calc(env(safe-area-inset-top) + clamp(5%, 16.1% - 17.2vw, 7.5%)); } }
@@ -113,15 +119,13 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 /* the heart of all the pictures: --c is one picture; the heart behind is 7.9 of them wide and 8.2 high, see recap.js */
 #recap .heart { --c: min(12vw, 5.9svh); position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 13%); width: calc(var(--c) * 7.9); height: calc(var(--c) * 8.2); transform: translateX(-50%); visibility: hidden; } #recap .heart.in { visibility: visible; }
 .heart .back { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; transform: scale(0); transform-origin: 50% 46%; } .heart.in .back { transform: none; transition: transform .55s cubic-bezier(.2, 1.5, .4, 1); }
-.heart .tiles { position: absolute; inset: 0; } .heart .tile, .heart .next { position: absolute; width: var(--c); height: var(--c); left: calc(50% + (var(--x) - .5) * var(--c)); top: calc((var(--y) + .65) * var(--c)); }
+.heart .tiles { position: absolute; inset: 0; } .heart .tile { position: absolute; width: var(--c); height: var(--c); left: calc(50% + (var(--x) - .5) * var(--c)); top: calc((var(--y) + .65) * var(--c)); }
 .heart .tile { padding: 1px; transform: translate(calc(var(--x) * var(--c) * -1), calc((3 - var(--y)) * var(--c))) scale(.2) rotate(40deg); opacity: 0; } .heart canvas { display: block; } .heart .tile canvas { width: 100%; height: 100%; border: 2px solid #fffdf6; background: #fffdf6; }
 .heart.in .tile { transform: rotate(var(--r)); opacity: 1; transition: transform .5s calc(.3s + var(--d)) cubic-bezier(.2, 1.3, .4, 1), opacity .15s calc(.3s + var(--d)); }
-.heart .next { opacity: 0; } .heart .next::before { content: ''; display: block; width: 100%; height: 100%; background: linear-gradient(#fff, #fff) 50% 50% / 34% 34%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 12% 104%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 104% 12%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 24% 66%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 66% 24%, linear-gradient(#ffd050, #ffd050) 50% 50% / 46% 46%; background-repeat: no-repeat; }
-.heart.star .next { opacity: 1; animation: twinkle .5s cubic-bezier(.2, 1.8, .4, 1); } @keyframes twinkle { from { transform: scale(0); } }
 .heart.beat { animation: beat .95s ease-in-out 2; } @keyframes beat { 0%, 60%, 100% { transform: translateX(-50%); } 14% { transform: translateX(-50%) scale(1.06); } 28% { transform: translateX(-50%) scale(1); } 42% { transform: translateX(-50%) scale(1.045); } }
-.heart.go .back { transform: scale(0); transform-origin: 50% 86%; transition: transform .7s .1s ease-in; }
-.heart.go .tile { transform: translate(calc(var(--x) * var(--c) * -1), calc((6 - var(--y)) * var(--c))) scale(.05); opacity: 0; transition: transform .7s ease-in, opacity .4s .3s; }
-.heart.go .next { transform: translateY(-46svh) scale(.35); opacity: 0; transition: transform 1.35s .1s ease-in-out, opacity .4s 1.05s; }
+/* it closes where it is, the way it came */
+.heart.go .back { transform: scale(0); transition: transform .6s .1s ease-in; }
+.heart.go .tile { transform: translate(calc(var(--x) * var(--c) * -1), calc((3 - var(--y)) * var(--c))) scale(.05); opacity: 0; transition: transform .6s ease-in, opacity .25s .35s; }
 #recap .hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 3%); transform: translateX(-50%); white-space: nowrap; padding: .4em .9em; border-radius: 99px; background: #1b2456b8; font-size: max(14px, calc(var(--s) * 3.8)); opacity: 0; transition: opacity .3s; } #recap .hint.on { opacity: 1; }
 #leaf { font: inherit; border: 0; border-radius: 6px; cursor: pointer; color: #fff; background: #dc4456; box-shadow: 0 5px 0 #0003, inset 0 -5px 0 #a82f42; }
 .two #again, .two #leaf { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 10%); left: 50%; width: calc(var(--s) * 39); min-height: 52px; padding: .62em 0 .7em; font-size: calc(var(--s) * 5.6); transform: none; animation: rise .5s 1.8s both; } .two #again { margin-left: calc(var(--s) * -40.5); } .two #leaf { margin-left: calc(var(--s) * 1.5); }
@@ -134,7 +138,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #album .close { right: 14px; top: calc(env(safe-area-inset-top) + 12px); padding: 0 16px; } #album .prev, #album .next { bottom: calc(env(safe-area-inset-bottom) + 14px); font-size: 30px; width: 72px; } #album .prev { left: calc(50% - 82px); } #album .next { left: calc(50% + 10px); }
 @media (orientation: landscape) { #recap { --h: 52svh; } #recap .stack { top: 40%; } #recap .heart { --c: 6.6svh; top: 4%; } }
 @media (orientation: landscape) and (max-height: 600px) { #recap { --h: 47svh; } .card figcaption { height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .card, .card.in, .card.off, .heart .tile, .heart.in .tile, .heart.go .tile, .heart .back, .heart.in .back, .heart.go .back, .heart.go .next { transition-property: opacity; } .heart.beat { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .card.in, .card.off, .heart .tile, .heart.in .tile, .heart.go .tile, .heart .back, .heart.in .back, .heart.go .back { transition-property: opacity; } .heart.beat { animation: none; } }
 /* a phone on its side: the buttons stand beside the island, not in front of the couple */
 @media (orientation: landscape) and (max-height: 600px) {
   #yes, .solo #yes, .two #again { left: calc(env(safe-area-inset-left) + 5%); margin-left: 0; }

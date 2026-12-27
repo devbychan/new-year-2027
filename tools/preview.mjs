@@ -1,5 +1,5 @@
 // Everything in one file that opens with a double click, without a server: npm run single
-// Uses the first link in links.local.md, if there is one, so the names show. The result is not for the repository.
+// Always uses the first link in links.local.md, if there is one, so the names show and a reload never keeps those of an older file. The result is not for the repository.
 import { build } from 'vite';
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 const TYPES = { glb: 'model/gltf-binary', m4a: 'audio/mp4', png: 'image/png', mp4: 'video/mp4', webm: 'video/webm' };
@@ -11,5 +11,5 @@ const link = existsSync('links.local.md') ? readFileSync('links.local.md', 'utf8
 const pics = link && existsSync('public/photos') ? Object.fromEntries(readdirSync('public/photos').map((f) => [`photos/${f}`, `data:application/octet-stream;base64,${readFileSync('public/photos/' + f, 'base64')}`])) : {};
 const props = Object.fromEntries(readdirSync('public/models').filter((f) => f.startsWith('props-')).map((f) => [`models/${f}`, data(`models/${f}`)]));
 const html = readFileSync('index.html', 'utf8').replace(/<meta property="og:.*\n/g, '').replace(/\.\/icon\.png/g, () => data('icon.png'))
-  .replace(/<script type="module".*<\/script>/, () => `<style>${inline(css)}</style>\n<script>${link ? `if (!location.hash) history.replaceState(null, '', '#${link}');` : ''}window.__files=${JSON.stringify({ ...pics, ...(link ? props : {}) })};</script>\n<script>${inline(js).replace(/<\/script/gi, '<\\/script')}</script>`);
+  .replace(/<script type="module".*<\/script>/, () => `<style>${inline(css)}</style>\n<script>${link ? `history.replaceState(null, '', '#${link}');` : ''}window.__files=${JSON.stringify({ ...pics, ...(link ? props : {}) })};</script>\n<script>${inline(js).replace(/<\/script/gi, '<\\/script')}</script>`);
 writeFileSync('미리보기.html', html); console.log(`미리보기.html ${(html.length / 1e6).toFixed(1)} MB`);

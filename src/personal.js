@@ -5,7 +5,7 @@ const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).rep
 const un64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, n);
 export const lines = (s) => String(s ?? '').split('\n').map((l) => clean(l, LIMITS.line)).filter(Boolean).slice(0, 2).join('\n');
-const KEY = /^[\w-]{22}$/;                              // opens the pictures of the year; links without it go straight on to the wish
+const KEY = /^[\w-]{22}$/;                              // opens the pictures of the year; links without it go straight on to the fireworks
 // the second place once held a way of speaking; it stays so that links made before still open
 export const encode = (p) => b64(JSON.stringify([1, 'p', clean(p.to, LIMITS.to), clean(p.from, LIMITS.from), lines(p.note), ...(KEY.test(p.key) ? [p.key] : [])]));
 export function decode(hash) {

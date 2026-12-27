@@ -393,3 +393,54 @@ for name, tops in (('tidal_shore_l', [.1, .22, .3, .42, .7, 1.0, 1.12, .98, .74,
         t = u(0, n - 1.01)
         y = tops[int(t)] + (tops[int(t) + 1] - tops[int(t)]) * (t % 1)
         q.rock(u(.05, .1), 0x2a2c4b, 4.6 * (t / (n - 1) - .5), y, 0, (1.3, 1, .1), 0, j=0)
+
+# ---------------------------------------------------------------- splash, the stage: kept at the end, so that the chance colours of everything above stay as they are
+INK, STEEL, SHINE = 0x25263b, 0x6c7196, 0xb0b8d8
+g = part('splash_stage')                                                         # deck, towers, beam and the black back of the screen; the screen itself is a picture the page draws (4.9 by 2.75, its middle at y 2.5, z -.36)
+g.box(5.9, .62, 1.3, 0x303455, 0, .31, .1, j=.03)
+g.box(6.0, .1, 1.4, 0x4e5380, 0, .66, .1, j=.03)
+for i in range(12):
+    g.box(.4, .3, .04, [0x3a3f68, 0x454a78][i % 2], -2.7 + i * .491, .3, .77, j=.02)
+g.box(5.2, 3.0, .16, INK, 0, 2.5, -.46, j=.02)
+for s in (-1, 1):
+    for dx, dz in ((-.13, -.13), (.13, -.13), (-.13, .13), (.13, .13)):
+        g.rod((s * 2.78 + dx, .7, -.4 + dz), (s * 2.78 + dx, 4.5, -.4 + dz), .035, SHINE, 4, j=.04)
+    for i in range(8):
+        y, k = .75 + i * .47, 1 if i % 2 else -1
+        g.rod((s * 2.78 - .13 * k, y, -.27), (s * 2.78 + .13 * k, y + .45, -.27), .026, STEEL, 4, j=.04)
+    for i in range(4):                                                           # loudspeakers, hung in a curve
+        g.box(.5, .3, .34, INK, s * 3.2, 3.5 - i * .32, -.3 + i * .03, (.05 * i, 0, 0), j=.04)
+        g.box(.4, .2, .03, 0x4e5380, s * 3.2, 3.5 - i * .32, -.11 + i * .03, (.05 * i, 0, 0), j=.04)
+for y, z in ((4.3, -.27), (4.56, -.27), (4.3, -.53)):
+    g.rod((-2.95, y, z), (2.95, y, z), .035, SHINE, 4, j=.04)
+for i in range(13):
+    k = 1 if i % 2 else -1
+    g.rod((-2.86 + i * .44, 4.43 - .13 * k, -.27), (-2.42 + i * .44, 4.43 + .13 * k, -.27), .024, STEEL, 4, j=.04)
+for i in range(6):
+    g.cyl(.1, .07, .18, 7, INK, -2.1 + i * .84, 4.2, -.2, (.5, 0, 0), j=.03)
+b = part('splash_edge', False)                                                   # the strip of light along the deck
+b.box(5.92, .09, .05, 0xffffff, 0, .56, .81, j=0)
+c = part('splash_cannon')                                                        # a water cannon looking up; its mouth is at y .5
+c.box(.34, .12, .34, INK, 0, .06, 0, j=.04)
+c.cyl(.13, .1, .36, 8, 0x2f74ac, 0, .28, 0, j=.04)
+c.cyl(.13, .13, .07, 8, 0xffd84c, 0, .47, 0, j=.02)
+
+m = part('splash_singer')                                                        # round, in a white suit and black glasses, hair combed back; stands on y 0
+SUIT, SKIN, BLACK = 0xf4f6fb, 0xf0c8a8, 0x25263b
+for s in (-1, 1):
+    m.rod((s * .15, .42, 0), (s * .24, .06, .02), .13, SUIT, 7, .11, j=.03)
+    m.ball(.12, .08, .17, 7, 4, BLACK, s * .25, .06, .06, j=.02)
+m.ball(.35, .42, .31, 12, 7, SUIT, 0, .74, 0, j=.02)
+m.box(.13, .38, .04, 0x2f74ac, 0, .86, .28, (-.12, 0, 0), j=.02)
+for s in (-1, 1):
+    m.box(.07, .34, .05, 0xc8d4ec, s * .11, .9, .28, (-.12, 0, s * -.25), j=.02)
+m.ball(.31, .3, .29, 14, 8, SKIN, 0, 1.38, 0, j=.015)
+m.ball(.325, .25, .3, 14, 6, BLACK, 0, 1.47, -.045, (-.35, 0, 0), t1=PI * .56, j=.04)
+for s in (-1, 1):
+    m.box(.2, .13, .05, 0x14142a, s * .125, 1.4, .275, (0, s * .22, 0), j=0)
+    m.box(.05, .035, .02, 0xffffff, s * .125 - .04, 1.43, .31, (0, s * .22, 0), j=0)
+m.box(.1, .03, .05, 0x14142a, 0, 1.42, .3, j=0)
+m.box(.15, .06, .03, 0x8c2f3c, 0, 1.22, .27, j=0)
+a = part('splash_arm')                                                           # from the shoulder straight up, the hand at y .56
+a.rod((0, 0, 0), (0, .46, 0), .1, SUIT, 7, .08, j=.02)
+a.ball(.085, .09, .085, 7, 5, SKIN, 0, .53, 0, j=.01)

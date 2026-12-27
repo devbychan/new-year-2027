@@ -1,7 +1,7 @@
 // The two of them. Each is a handful of rigid pieces; a pose says where the hands are and how the body leans,
 // and the arms are bent to reach. Poses are blended, so every movement is just a list of poses in time.
 import * as THREE from 'three';
-import { T, DANCE, ease, clamp01 } from '../timeline.js';
+import { T, DANCE, ease } from '../timeline.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const WAIST = 1.28, NECK = 0.44, SHO = [0.27, 0.28], UP = 0.36, FORE = 0.43, DOWN = V(0, -1, 0);
@@ -19,14 +19,13 @@ export const POSES = {
     const [l, r] = o > 0 ? [up, dn] : [dn, up];
     return { lx: l.x, ly: l.y, lz: l.z, rx: r.x, ry: r.y, rz: r.z, lean: -o * 0.05, hz: -o * 0.08 + w * 0.02, hop: beat(t, 1.1) * 0.035, eyes: 'happy', mouth: 'open' };
   },
-  pray: (t) => ({ ...both(0.052, 1.5 + S(t * 1.6) * 0.008, 0.4), bend: 0.05, hx: 0.2, eyes: 'closed' }),
   lookup: (t) => ({ ...both(0.1, 1.24, 0.38), hx: -0.34, bend: -0.05, mouth: 'open' }),
   cheer: (t, o) => { const h = beat(t, 1.7); return { ...both(0.5 + S(t * 11) * 0.06, 1.95 + h * 0.05, 0.12), hop: h * 0.2, hx: -0.14, hz: S(t * 5.3) * 0.06, eyes: 'happy', mouth: 'open' }; },
   back: (t, o) => { const inner = { x: -o * 0.5, y: 0.98, z: 0.05 }, out = { x: o * 0.42, y: 0.82, z: 0.1 }, [l, r] = o > 0 ? [out, inner] : [inner, out]; return { lx: l.x, ly: l.y, lz: l.z, rx: r.x, ry: r.y, rz: r.z, yaw: Math.PI + 0.42, hx: -0.12, hz: -o * 0.1 }; },
   // the New Year bow: hands joined and raised to the brow, down onto the knees, forehead to the hands, and up again
   sebae: (t, o, man) => {
     const raise = ease((t - 0.5) / 0.7), sink = ease((t - 1.1) / 1.1) * (1 - ease((t - 5.0) / 1.0)), fold = ease((t - 2.0) / 0.9) * (1 - ease((t - 4.1) / 0.9)), lower = ease((t - 5.2) / 0.9), nod = ease((t - 6.3) / 0.4) * (1 - ease((t - 7.0) / 0.4));
-    const y = lerp(lerp(1.12, 2.0, raise * (1 - lower)), 0, 0), z = lerp(0.42, 0.44, raise);
+    const y = lerp(1.12, 2.0, raise * (1 - lower)), z = lerp(0.42, 0.44, raise);
     const yy = lerp(y - sink * 0.72 * raise * (1 - lower), 0.12, fold), zz = lerp(z, 1.2, fold);
     return { ...both(0.06, yy, zz), kneel: sink, bend: sink * 0.12 + fold * 1.16 + nod * 0.32, hx: raise * 0.12 * (1 - lower) + fold * 0.3 + nod * 0.15, inward: 0, eyes: t > 1.0 && t < 5.4 ? 'closed' : nod > 0.3 ? 'closed' : 'open' };
   },
@@ -44,8 +43,8 @@ export const POSES = {
 };
 
 const FILM = [
-  { at: -9, pose: 'wave' }, { at: T.pray, pose: 'pray', blend: 0.9 }, { at: T.count - 0.5, pose: 'lookup', blend: 0.6 }, { at: T.fire + 0.1, pose: 'cheer', blend: 0.35 },
-  { at: 23.2, pose: 'lookup', blend: 0.5 }, { at: T.thanks, pose: 'wave', blend: 0.6 }, { at: 30, pose: 'heart', blend: 0.6 }, { at: 34, pose: 'wave', blend: 0.6 },
+  { at: -9, pose: 'wave' }, { at: T.year, pose: 'lookup', blend: 0.45 }, { at: T.fire + 0.1, pose: 'cheer', blend: 0.35 },
+  { at: 12.5, pose: 'lookup', blend: 0.5 }, { at: T.thanks, pose: 'wave', blend: 0.6 }, { at: 19.3, pose: 'heart', blend: 0.6 }, { at: 23.3, pose: 'wave', blend: 0.6 },
   { at: T.dawn + 0.6, pose: 'back', blend: 1.3 }, { at: T.turn - 0.2, pose: 'stand', blend: 1.2 }, { at: T.bow, pose: 'sebae', blend: 0.45 }, { at: T.ask, pose: 'ask', blend: 0.5 },
 ];
 
@@ -58,7 +57,6 @@ export function poseAt(list, t, o, man) {
   const now = sample(list[i], t, o, man); if (i === 0) return now;
   const k = ease((t - list[i].at) / list[i].blend); if (k >= 1) return now;
   const was = sample(list[i - 1], t, o, man);
-  if (was.yaw > Math.PI && now.yaw < 1) was.yaw = was.yaw;                // turn back the way they came
   return mix(was, now, k);
 }
 
@@ -125,7 +123,7 @@ export class Couple {
     this.man.root.position.set(0.93, 0.09, 2.07); this.woman.root.position.set(2.03, 0.09, 0.97);
     const bills = [parts.bill_green, parts.bill_gold];
     for (const p of [this.man, this.woman]) { p.fans(bills); p.root.rotation.y = Math.PI / 4; scene.add(p.root); }
-    this.tmp = V(); this.things = [];
+    this.things = [];
   }
   // something for one of them ('him', 'her') to hold ('L' or 'R', their own left and right) or to wear on the head; it is there only while its scene is on
   hold(who, side, o, tilt = [0, 0, 0]) { const p = who === 'him' ? this.man : this.woman, a = p.arms[side === 'L' ? 0 : 1]; o.userData.tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(...tilt)); (a.held ??= []).push(o); a.hand.add(o); this.own(o); return o; }
@@ -144,7 +142,4 @@ export class Couple {
       p.apply(q, now);
     }
   }
-  hands() { return [this.man, this.woman].map((p) => p.arms[0].hand.getWorldPosition(new THREE.Vector3())); }
-  // which of the two is under a point of the picture, if either
-  hit(view, x, y) { for (const p of [this.man, this.woman]) { const [a, b] = view.toPx(p.torso.getWorldPosition(this.tmp)), r = 0.9 / view.u; if (Math.abs(a - x) < r * 0.8 && Math.abs(b - y) < r * 1.5) return p; } return null; }
 }

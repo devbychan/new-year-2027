@@ -1,11 +1,11 @@
-// The year in pictures, between the greeting and the wish. It has a clock of its own, pt, and the film waits meanwhile.
+// The year in pictures, between the greeting and the fireworks. It has a clock of its own, pt, and the film waits meanwhile.
 import { ease, clamp01 } from '../timeline.js';
 import { YEAR } from '../world/looks.js';
 import { SCENES } from '../world/scenes/index.js';
 export const INTRO = 3, EACH = 2, STAR = 3, HEART = 6.4;
 const PATIENCE = 9000;                                 // how long to wait for a slow picture before going on without it
-// the heart: rows of pictures, 32 of them, and at the tip one place left for next year
-const ROWS = [[-2.3, -1.3, 1.3, 2.3], 7, 7, 6, 5, 3, 1].map((r) => (Array.isArray(r) ? r : Array.from({ length: r }, (_, i) => i - (r - 1) / 2)));
+// the heart: rows of pictures, 32 of them
+const ROWS = [[-2.3, -1.3, 1.3, 2.3], 7, 7, 6, 5, 3].map((r) => (Array.isArray(r) ? r : Array.from({ length: r }, (_, i) => i - (r - 1) / 2)));
 // its left half, drawn closely round those rows (1 = a picture); with a round brush of EDGE it holds every corner of them
 const HALF = [[0, 1.02], [-0.8, 0], [-1.35, -0.26], [-1.95, -0.3], [-2.5, -0.2], [-2.95, 0.06], [-3.32, 0.5], [-3.52, 1.05], [-3.58, 1.9], [-3.5, 3], [-3.08, 4], [-2.5, 5], [-1.5, 6], [0, 7.2]], EDGE = 0.32, WIDE = 7.9, TALL = 8.2, TOP = 0.65;
 const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; parent?.append(e); return e; };
@@ -80,7 +80,7 @@ export class Recap {
     this.box.classList.toggle('late', i === n); this.hint.classList.toggle('on', pt > 1.2 && pt < INTRO + 1.4);
     if (i === n) {
       const a = pt - this.heart, on = (name, from) => { const was = this.sky.classList.contains(name), now = a > from; if (now !== was) this.sky.classList.toggle(name, now); return now && !was; };
-      this.fill(); on('in', 0.05); if (on('star', 2)) this.sound.sparkle(0.06); if (on('beat', 2.35)) this.sound.heartbeat?.(); on('go', HEART - 1.5);
+      this.fill(); on('in', 0.05); if (on('beat', 2.1)) this.sound.heartbeat?.(); on('go', HEART - 1.5);
     }
   }
 
@@ -112,7 +112,7 @@ export class Recap {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inside(x, y)) d.data.set([...(!deep(x, y, 2) ? rim : !inside(x + 6, y + 6) ? dark : !inside(x - 5, y - 5) ? lit : mid), 255], (y * W + x) * 4);
     g.putImageData(d, 0, 0);
     const front = el('div', 'tiles', box); let n = 0; const all = this.items.length;
-    ROWS.forEach((row, y) => row.forEach((x) => { const next = n >= all || (y === ROWS.length - 1); const e = el('div', next ? 'next' : 'tile', front); e.style.setProperty('--x', x); e.style.setProperty('--y', y); e.style.setProperty('--d', `${(n * 0.03).toFixed(2)}s`); e.style.setProperty('--r', `${[-3, 2, -1.5, 3, 0, -2, 1.5][n % 7]}deg`); if (!next) e.p = this.items[n++].p; }));
+    ROWS.forEach((row, y) => row.forEach((x) => { if (n >= all) return; const e = el('div', 'tile', front); e.style.setProperty('--x', x); e.style.setProperty('--y', y); e.style.setProperty('--d', `${(n * 0.03).toFixed(2)}s`); e.style.setProperty('--r', `${[-3, 2, -1.5, 3, 0, -2, 1.5][n % 7]}deg`); e.p = this.items[n++].p; }));
     this.fill(); box.getBoundingClientRect(); this.sound.bell(784, 0.1);
   }
   // a picture that comes late still finds its place

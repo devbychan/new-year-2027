@@ -1,7 +1,7 @@
-// Everything that is not in the world but on the picture: sky, moon, sun, clouds, stars, wishes, petals.
+// Everything that is not in the world but on the picture: sky, moon, sun, clouds, stars, petals.
 import * as THREE from 'three';
 import { inv } from './looks.js';
-import { T, span, clamp01, ease } from '../timeline.js';
+import { T, RISE, span, clamp01 } from '../timeline.js';
 
 export const FX = 1;      // layer drawn after the outlines, unlit
 const NOEDGE = 2;         // layer without crease lines
@@ -49,18 +49,6 @@ function cloudTexture(seed, w, h) {
   return t;
 }
 
-const line = (pts, n) => { // n points evenly along a polyline
-  const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  return Array.from({ length: n }, (_, k) => { const d = (L.at(-1) * k) / (n - 1); let i = 1; while (i < L.length - 1 && L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1]); return [0, 1].map((q) => pts[i - 1][q] + (pts[i][q] - pts[i - 1][q]) * f); });
-};
-const arc = (cx, cy, r, a, b, n = 16) => Array.from({ length: n + 1 }, (_, i) => { const t = ((a + ((b - a) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; });
-const N = 40;
-const DIGITS = [
-  line([...arc(0, 28, 26, 155, -80), ...arc(0, -26, 31, 80, -155)], N),
-  line([...arc(0, 28, 28, 165, -25), [-30, -56], [32, -56]], N),
-  [...line([[-18, 36], [2, 56], [2, -56]], 28), ...line([[-22, -56], [26, -56]], 12)],
-];
-
 export class Sky {
   constructor(view) {
     this.view = view;
@@ -89,9 +77,7 @@ export class Sky {
     const r = rng(7);
     this.stars = Array.from({ length: 90 }, () => ({ x: r() * 2 - 1, y: -0.35 + r() * 1.35, big: r() < 0.18, ph: r() * 9, sp: 0.5 + r() }));
     this.starDots = new Dots(90, true); sky.add(this.starDots); this.starDots.position.z = 0.6;
-    this.wishes = new Dots(N, true, 0.3); front.add(this.wishes); this.wishes.position.z = 6;
-    this.wishStart = Array.from({ length: N }, () => [(r() * 2 - 1) * 0.8, 0.3 + r() * 0.6]);
-    this.white = inv('#ffffff'); this.pale = inv('#a8c4f0'); this.gold = inv('#ffe7a3'); this.deep = inv('#ffd98a');
+    this.white = inv('#ffffff'); this.pale = inv('#a8c4f0');
 
     this.tones = { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() } };
     this.k = 0; const SHAPES = [[3, 92, 38], [11, 70, 32], [23, 120, 46], [31, 52, 25]];
@@ -133,19 +119,19 @@ export class Sky {
     for (let i = 0; i < 14; i++) { const p = this.petals[this.next]; this.next = this.next + 1 >= 90 ? 34 : this.next + 1; Object.assign(p, { burst: true, from: now, ox: px, oy: py, ph: Math.random() * 6.28, v: 18 + Math.random() * 40 }); }
   }
 
-  // t: film time; now: scene clock; look: the light; hands: where the wishes leave from
-  update(t, now, look, zoom, hands, calm) {
+  // t: film time; now: scene clock; look: the light
+  update(t, now, look, zoom, calm) {
     const { W, H, k: K } = this.view, hw = W / 2, hh = H / 2, U = this.grad.material.uniforms; this.fit(K);
     this.grad.scale.set(W * 1.2, H * 1.2, 1);
     U.a.value.copy(look.sky[0]); U.b.value.copy(look.sky[1]); U.c.value.copy(look.sky[2]);
-    U.glow.value = 0.85 * span(t, 37.2, 39.4) * (1 - span(t, 40, 43));
+    U.glow.value = 0.85 * span(t, T.dawn + 0.6, T.dawn + 2.8) * (1 - span(t, T.dawn + 3.1, T.dawn + 5.5));
     for (let i = 0; i < 3; i++) this.tones['c' + i].value.copy(look.cloud[i]); this.tones.c3.value.copy(look.cloud[2]).lerp(this.white, 0.22);
 
-    const aside = span(t, 12.4, 18.5), sink = span(t, 26, 36);
+    const aside = span(t, T.year, T.year + 2), sink = span(t, T.thanks, T.thanks + 10);
     const left = H > W && H < W * 1.85;                                                               // on a short phone the right corner is taken by the sound button, the middle by the words
     this.moon.position.set(Math.round((left ? -0.8 - 0.04 * aside : 0.52 + 0.32 * aside) * hw), Math.round((0.8 - 0.52 * aside - 0.5 * sink) * hh), 0);
-    this.moon.visible = t < 37 && look.stars > 0.45;
-    const rise = clamp01((t - T.sun) / 8), up = 1 - (1 - rise) ** 2;
+    this.moon.visible = t < T.dawn + 0.4 && look.stars > 0.45;
+    const rise = clamp01((t - T.sun) / RISE), up = 1 - (1 - rise) ** 2;
     this.sun.visible = t > T.sun - 0.2;
     const wide = W > H, sk = K * (wide ? 0.76 : 1), low = span(t, T.ask - 1.3, T.ask + 0.6); this.sun.scale.set(sk, sk, 1);                                    // out of the way of the big letters, behind the roof
     this.sun.position.set(Math.round((-0.46 - 0.04 * up - 0.24 * low) * hw), Math.round((-0.3 + (wide ? 0.92 : 1.1) * up - (wide ? 0.2 : 0.46) * low) * hh), 0);
@@ -153,24 +139,6 @@ export class Sky {
 
     this.stars.forEach((s, i) => { const f = Math.sin(now * s.sp + s.ph), on = look.stars > 0.1 + 0.6 * ((i * 0.618) % 1) && (f > -0.86 || calm); this.starDots.set(i, s.x * hw, s.y * hh, on ? (s.big ? (f > 0.35 ? 3 : 2) : 1) : 0, s.big ? this.white : this.pale, 1); });   // toward morning they go out one by one
     this.starDots.touch();
-
-    // Let the last digit settle into one point, then leave a beat before launch.
-    const cx = 0, cy = (W > H ? 0.64 : 0.5) * hh, D = K * (W > H ? 0.66 : 1.08), step = 1.35;
-    const collapse = span(t, T.launch - 0.6, T.launch - 0.35);
-    for (let i = 0; i < N; i++) {
-      const born = T.wish + i * 0.06, a = (t - born) / 2.3, home = [this.wishStart[i][0] * hw, this.wishStart[i][1] * hh];
-      if (a <= 0 || t >= T.launch - 0.2) { this.wishes.set(i, 0, 0, 0); continue; }
-      const h = hands[i % 2], k = ease(a);
-      let x = h[0] + (home[0] - h[0]) * k * k + Math.sin(a * 5 + i) * 7 * K * (1 - clamp01(a)), y = h[1] + (home[1] - h[1]) * k, size = a < 0.5 ? 2 : 3;
-      let from = [home[0], home[1]];
-      for (let d = 0; d < 3; d++) {
-        const q = ease((t - (T.count + d * step) - (i % 5) * 0.03) / 0.55); if (q <= 0) break;
-        const p = DIGITS[d][i], to = [cx + p[0] * D, cy + p[1] * D]; x = from[0] + (to[0] - from[0]) * q; y = from[1] + (to[1] - from[1]) * q; size = q > 0.6 ? 5 : 3; from = to;
-      }
-      if (collapse > 0) { x += (cx - x) * collapse; y += (cy - y) * collapse; size = 3; }
-      this.wishes.set(i, Math.round(x), Math.round(y), size, i % 3 ? this.gold : this.white, 1.25);
-    }
-    this.wishes.touch();
 
     for (const m of [...this.clouds, ...this.near]) {
       const c = m.userData, k = zoom ** c.depth, span2 = 2 * hw + c.w * 2;
@@ -190,7 +158,7 @@ export class Sky {
     });
     this.petalDots.touch();
 
-    this.birds.forEach((m, i) => { const a = (t - 46.4 - i * 0.7) / 7; m.visible = a > 0 && a < 1; m.material.map = this.birdFrames[Math.floor(now * 7 + i) % 2];
+    this.birds.forEach((m, i) => { const a = (t - T.turn - 1.4 - i * 0.7) / 7; m.visible = a > 0 && a < 1; m.material.map = this.birdFrames[Math.floor(now * 7 + i) % 2];
       m.position.x = Math.round(-hw - 20 + a * (2 * hw + 60)); m.position.y = Math.round(hh * (0.9 - i * 0.07) + Math.sin(a * 9 + i) * 5) + 0.5; });
   }
 }

@@ -1,9 +1,8 @@
 // The island from Blender, its lamps, grass, chimney smoke and the red sheep.
 import * as THREE from 'three';
-import { inv } from './looks.js';
 import { Dots, rng } from './sky.js';
 import { seasonal } from './seasons.js';
-import { T, ease, clamp01 } from '../timeline.js';
+import { T, ease } from '../timeline.js';
 
 const LAMPS = [[-0.35, 1.95, 3.5], [3.5, 1.95, -0.35]];
 export const MORTARS = [0, 1, 2, 3].map((i) => new THREE.Vector3(4.0, 0.98, 1.72 - i * 0.42));
@@ -57,7 +56,7 @@ export class Island {
     this.things.sheep = this.sheep; Object.assign(this, { legs: parts.s_legs, legLength: parts.s_legs.scale.y, sOpen: parts.s_eyes_open, sShut: parts.s_eyes_closed });
 
     this.smoke = new Dots(14, 2); view.sky.add(this.smoke); this.smoke.position.z = 7; this.stack = new THREE.Vector3(1.05, 1.65, -4.1);
-    this.smokeC = [inv('#8a86d8'), inv('#ffffff')]; this.p = new THREE.Vector3(); this.tint = new THREE.Color();
+    this.p = new THREE.Vector3(); this.tint = new THREE.Color();
   }
 
   // everything is out but the things named: mat, mortars, yut, pine, grass, flowers, sheep
@@ -73,7 +72,7 @@ export class Island {
 
     // asleep until the first burst; bows along in the morning; bounces to the music
     const nap = 1 - ease((t - T.fire - 0.2) / 0.4), bow = phase === 'film' ? ease((t - T.bow - 2) / 0.8) * (1 - ease((t - T.bow - 4.2) / 0.8)) : 0;
-    const joy = phase === 'dance' ? 1 : t > T.fire && t < 23 ? 0.7 : 0, hop = joy * Math.abs(Math.sin((phase === 'dance' ? pt * 2.2 : t * 1.6) * Math.PI)) * 0.22;
+    const joy = phase === 'dance' ? 1 : t > T.fire && t < 12.3 ? 0.7 : 0, hop = joy * Math.abs(Math.sin((phase === 'dance' ? pt * 2.2 : t * 1.6) * Math.PI)) * 0.22;
     this.sheep.position.y = 0.04 + hop; this.legs.scale.y = this.legLength * (1 - nap * 0.85); this.sheepBody.position.y = -0.22 * nap + (nap ? Math.sin(now * 1.8) * 0.012 * nap : 0);
     this.sheepBody.rotation.z = -bow * 0.32; this.sheepHead.rotation.z = -bow * 0.6 - nap * 0.35 + joy * Math.sin(now * 8) * 0.12;
     const shut = nap > 0.5 || bow > 0.4 || (now % 4.3) < 0.12; this.sOpen.visible = !shut; this.sShut.visible = shut;
