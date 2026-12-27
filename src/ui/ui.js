@@ -7,7 +7,7 @@ export class UI {
   constructor(words, on) {
     Object.assign(this, { words, on, shown: null, dodges: 0 });
     put($('coverText'), words.cover); $('askTitle').textContent = words.ask; $('yes').textContent = words.yes; $('no').textContent = words.no; put($('endText'), words.end); $('endSign').textContent = words.sign;
-    document.title = words.cover.join(' '); $('open').disabled = true; $('open').textContent = '불러오는 중';
+    document.title = words.cover.join(' '); $('open').disabled = true; $('open').textContent = words.loading; $('again').textContent = words.again;
     $('open').onclick = () => { if ($('cover').classList.contains('gone')) return; this.skipCover(); on.open(); };
     $('yes').onclick = () => on.yes(); $('again').onclick = () => on.again();
     $('sound').onclick = () => { const b = $('sound'), was = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', !was); b.setAttribute('aria-label', was ? '소리 켜기' : '소리 끄기'); on.mute(was); };
@@ -16,7 +16,7 @@ export class UI {
     no.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.dodge(-999, -999); } });
     no.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && this.dodges) this.dodge(e.clientX, e.clientY); });
   }
-  ready() { const b = $('open'); b.disabled = false; b.textContent = '열어보기'; }
+  ready() { const b = $('open'); b.disabled = false; b.textContent = this.words.open; }
   skipCover() { $('cover').classList.add('gone'); $('sound').hidden = false; }
 
   // "no" slips away from the finger, and after a few tries gives up altogether
