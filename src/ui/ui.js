@@ -7,7 +7,7 @@ const put = (el, lines) => el.replaceChildren(...lines.map((l) => Object.assign(
 export class UI {
   constructor(words, on) {
     Object.assign(this, { words, on, shown: null, dodges: 0 });
-    put($('coverText'), words.cover); $('askTitle').textContent = words.ask; $('yes').textContent = words.yes; $('no').textContent = words.no; put($('endText'), words.end); $('endSign').textContent = words.sign;
+    put($('coverText'), words.cover); $('askTitle').textContent = words.ask; $('yes').textContent = words.yes; $('no').prepend(words.no); put($('endText'), words.end); $('endSign').textContent = words.sign;
     document.title = words.cover.join(' '); $('open').disabled = true; $('open').textContent = words.loading; $('again').textContent = words.again;
     $('gate').onclick = () => $('open').click();                            // the card itself is part of the picture: world/card.js
     $('open').onclick = () => { const c = $('cover').classList; if (c.contains('gone') || c.contains('opening')) return; c.add('opening'); $('sound').hidden = false; setTimeout(() => this.skipCover(), SPREAD * 1000 + 1250); on.open(); };

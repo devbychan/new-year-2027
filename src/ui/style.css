@@ -38,7 +38,13 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @keyframes wob { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
 #yes, #no { position: absolute; font-size: calc(var(--s) * 7.6); width: calc(var(--s) * 37); padding-inline: 0; bottom: calc(env(safe-area-inset-bottom) + 8%); animation: rise .4s .45s both; }
 #yes { left: calc(50% - var(--s) * 39); background: #dc4456; color: #fff; box-shadow: 0 6px 0 #0003, inset 0 -6px 0 #a82f42; transition: left .4s, width .4s, font-size .4s; }
-#no { left: calc(50% + var(--s) * 2); }
+#no { left: calc(50% + var(--s) * 2); animation: rise .4s .45s both, tempt 2.4s 1.5s infinite; }
+/* a hand taps "no" and the button hops, so that somebody tries it and sees it run; both stop at the first try */
+#no .point { position: absolute; right: calc(var(--s) * -2.5); top: 56%; width: calc(var(--s) * 10); animation: appear .3s 1.2s both, tap 2.4s 1.5s infinite; }
+#no.run .point { display: none; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes tap { 0%, 100% { translate: 0 0; } 14% { translate: 3px 10px; } 24% { translate: -3px -7px; } 34%, 48% { translate: 3px 10px; } 58% { translate: -3px -7px; } 72% { translate: 0 0; } }
+@keyframes tempt { 0%, 20%, 54%, 86%, 100% { translate: 0 0; rotate: 0deg; } 24%, 58% { translate: 0 4px; rotate: 0deg; } 34% { translate: 0 -5px; rotate: 0deg; } 42% { translate: 0 0; } 66% { translate: 0 -13px; rotate: -4deg; } 74% { translate: 0 0; rotate: 4deg; } 80% { translate: 0 -3px; rotate: -2deg; } }
 #no.run { bottom: auto; left: 0; top: 0; width: var(--w); transform: translate(var(--x), var(--y)) rotate(var(--r)); transition: transform .24s cubic-bezier(.3, 1.4, .5, 1); animation: none; }
 #no.gone { transform: translate(var(--x), var(--y)) rotate(300deg) scale(0); transition: transform .5s cubic-bezier(.6, -.5, .7, .2); pointer-events: none; }
 .solo #yes { left: calc(50% - var(--s) * 30); width: calc(var(--s) * 60); font-size: calc(var(--s) * 9); }
@@ -68,7 +74,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @keyframes catch { 0%, 100% { opacity: 0; } 50% { opacity: .32; } }
 @keyframes breathe { from { opacity: .85; } to { opacity: .5; } }
 #loadText { position: absolute; left: 4%; right: 4%; top: calc(39% + var(--c) * 44); text-align: center; font-size: calc(var(--s) * 6.6); line-height: 1.32; }
-@media (prefers-reduced-motion: reduce) { #askTitle, #open:not(:disabled), .lamp.next .lit, .lamp.on i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #askTitle, #no, #no .point, #open:not(:disabled), .lamp.next .lit, .lamp.on i { animation: none; } }
 @media (orientation: landscape) { #gate { --cy: 46.8%; height: calc(var(--s) * 86); } #caption, #coverText { top: calc(env(safe-area-inset-top) + 5.5%); } #askTitle, #endText { top: calc(env(safe-area-inset-top) + 5%); } #askTitle { font-size: calc(var(--s) * 19); } #endText { font-size: calc(var(--s) * 8); } }
 /* the shorter the screen, the higher the words, so that they stay clear of the roof */
 @media (orientation: portrait) { #caption, #coverText { top: calc(env(safe-area-inset-top) + clamp(9%, 44.4% - 54.8vw, 17%)); } #askTitle { top: calc(env(safe-area-inset-top) + clamp(5%, 22.8% - 27.6vw, 9%)); } #endText { top: calc(env(safe-area-inset-top) + clamp(5%, 16.1% - 17.2vw, 7.5%)); } }
