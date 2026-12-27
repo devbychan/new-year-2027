@@ -133,8 +133,8 @@ export class Sky {
     for (let i = 0; i < 14; i++) { const p = this.petals[this.next]; this.next = this.next + 1 >= 90 ? 34 : this.next + 1; Object.assign(p, { burst: true, from: now, ox: px, oy: py, ph: Math.random() * 6.28, v: 18 + Math.random() * 40 }); }
   }
 
-  // t: film time; now: a clock that never stops; look: the light; hands: where the wishes leave from; mortar: where the last star falls
-  update(t, now, look, zoom, hands, mortar, calm) {
+  // t: film time; now: scene clock; look: the light; hands: where the wishes leave from
+  update(t, now, look, zoom, hands, calm) {
     const { W, H, k: K } = this.view, hw = W / 2, hh = H / 2, U = this.grad.material.uniforms; this.fit(K);
     this.grad.scale.set(W * 1.2, H * 1.2, 1);
     U.a.value.copy(look.sky[0]); U.b.value.copy(look.sky[1]); U.c.value.copy(look.sky[2]);
@@ -153,11 +153,12 @@ export class Sky {
     this.stars.forEach((s, i) => { const f = Math.sin(now * s.sp + s.ph), on = look.stars > 0.1 + 0.6 * ((i * 0.618) % 1) && (f > -0.86 || calm); this.starDots.set(i, s.x * hw, s.y * hh, on ? (s.big ? (f > 0.35 ? 3 : 2) : 1) : 0, s.big ? this.white : this.pale, 1); });   // toward morning they go out one by one
     this.starDots.touch();
 
-    // wishes: from the hands, to the sky, into 3 2 1, down to the mortars
+    // Let the last digit settle into one point, then leave a beat before launch.
     const cx = 0, cy = (W > H ? 0.64 : 0.5) * hh, D = K * (W > H ? 0.66 : 1.08), step = 1.35;
+    const collapse = span(t, T.launch - 0.6, T.launch - 0.35);
     for (let i = 0; i < N; i++) {
       const born = T.wish + i * 0.06, a = (t - born) / 2.3, home = [this.wishStart[i][0] * hw, this.wishStart[i][1] * hh];
-      if (a <= 0 || t > T.launch - 0.3) { this.wishes.set(i, 0, 0, 0); continue; }
+      if (a <= 0 || t >= T.launch - 0.2) { this.wishes.set(i, 0, 0, 0); continue; }
       const h = hands[i % 2], k = ease(a);
       let x = h[0] + (home[0] - h[0]) * k * k + Math.sin(a * 5 + i) * 7 * K * (1 - clamp01(a)), y = h[1] + (home[1] - h[1]) * k, size = a < 0.5 ? 2 : 3;
       let from = [home[0], home[1]];
@@ -165,8 +166,7 @@ export class Sky {
         const q = ease((t - (T.count + d * step) - (i % 5) * 0.03) / 0.55); if (q <= 0) break;
         const p = DIGITS[d][i], to = [cx + p[0] * D, cy + p[1] * D]; x = from[0] + (to[0] - from[0]) * q; y = from[1] + (to[1] - from[1]) * q; size = q > 0.6 ? 5 : 3; from = to;
       }
-      const c = ease((t - (T.count + 3 * step - 0.35)) / 0.35);
-      if (c > 0) { x += (cx - x) * c; y += (cy - y) * c; const f = clamp01((t - (T.count + 3 * step)) / 0.38) ** 2; x += (mortar[0] - x) * f; y += (mortar[1] - y) * f; size = 3; }
+      if (collapse > 0) { x += (cx - x) * collapse; y += (cy - y) * collapse; size = 3; }
       this.wishes.set(i, Math.round(x), Math.round(y), size, i % 3 ? this.gold : this.white, 1.25);
     }
     this.wishes.touch();
