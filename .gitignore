@@ -1,11 +1,24 @@
+# installed and built
 node_modules/
 dist/
-.DS_Store
-*.blend1
-blender/world.raw.glb
-# rebuilt by blender/build.py; Blender stores local folder names in it
-blender/*.blend
-# planning notes and the personal links stay on this computer
-docs/
-links.local.md
 미리보기.html
+__pycache__/
+
+# Blender: rebuilt by blender/build.py; .blend files store local folder names
+blender/*.blend
+blender/*.raw.glb
+*.blend1
+
+# this computer only
+.DS_Store
+*.local.md
+
+# docs: this repository is public, so everything stays out unless listed here.
+# Never list docs/photos/ (originals, captions, the key) or screenshots that show names or photos.
+docs/*
+!docs/PLAN.md
+!docs/RECAP.md
+!docs/REFERENCES.md
+!docs/wireframes/
+docs/wireframes/*
+!docs/wireframes/timeline.svg
