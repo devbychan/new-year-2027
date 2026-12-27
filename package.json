@@ -10,6 +10,7 @@
     "photos": "node tools/photos.mjs",
     "single": "node tools/preview.mjs",
     "model": "${BLENDER:-blender} -b --factory-startup --python blender/build.py && npm run pack",
+    "props": "${BLENDER:-blender} -b --factory-startup --python blender/props.py && node blender/pack.mjs props-special props-winter props-spring props-summer props-autumn",
     "pack": "node blender/pack.mjs"
   },
   "dependencies": {
