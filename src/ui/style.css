@@ -1,4 +1,5 @@
 * { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { height: 100%; overflow: hidden; background: #1d2b64; overscroll-behavior: none; }
 body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #fff; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; word-break: keep-all; }
 [hidden] { display: none !important; }
@@ -61,6 +62,24 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
   #gate { --cy: 43%; height: calc(var(--s) * 68); }
 }
 @media (orientation: portrait) and (min-aspect-ratio: 27/50) { #gate { --cy: 51%; height: calc(var(--s) * 82); } #askTitle { font-size: calc(var(--s) * 17); } #endText { font-size: calc(var(--s) * 8.5); } }
+/* on a narrow phone the big words start below the sound button */
+@media (orientation: portrait) and (max-width: 500px) {
+  #askTitle { top: calc(env(safe-area-inset-top) + max(62px, clamp(5%, 22.8% - 27.6vw, 9%))); }
+  #endText { top: calc(env(safe-area-inset-top) + max(62px, clamp(5%, 16.1% - 17.2vw, 7.5%))); }
+}
+/* a tall phone: the three closing titles share one middle, a little below that of the sky over the roof, so they neither cling to the top nor jump */
+@media (orientation: portrait) and (max-aspect-ratio: 27/50) and (max-width: 500px) {
+  #askTitle { top: calc(env(safe-area-inset-top) + max(62px, min(40.3% - 59.5vw, 17%))); }
+  #caption.dance { top: calc(env(safe-area-inset-top) + max(62px, min(40.3% - 60.7vw, 17%))); }
+  #endText { top: calc(env(safe-area-inset-top) + max(62px, min(40.3% - 55.5vw, 19%))); }
+}
+/* no room between the couple and the buttons: the names go under the words, and the greeting moves up from the roof */
+@media (orientation: portrait) and (min-aspect-ratio: 27/50) {
+  #caption.day { top: calc(env(safe-area-inset-top) + 62px); left: 9%; right: 9%; font-size: calc(var(--s) * 8.6); line-height: 1.22; }
+  #endText { top: calc(env(safe-area-inset-top) + 62px); }
+  #endSign { bottom: auto; top: calc(env(safe-area-inset-top) + 62px + var(--s) * 12); }
+}
+@media (orientation: landscape) { #endSign { bottom: auto; top: calc(env(safe-area-inset-top) + 5% + var(--s) * 11.5); } }
 /* the year in pictures */
 #recap { --h: 45svh; --p: min(72vw, var(--h) * .75); --l: min(89vw, var(--h) * 1.333); }
 @supports not (height: 1svh) { #recap { --h: 45vh; } }
@@ -97,4 +116,12 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #album button { position: absolute; font: inherit; font-size: 20px; border: 0; border-radius: 6px; min-width: 48px; min-height: 48px; color: #fff; background: #ffffff24; cursor: pointer; } #album button:disabled { opacity: .3; }
 #album .close { right: 14px; top: calc(env(safe-area-inset-top) + 12px); padding: 0 16px; } #album .prev, #album .next { bottom: calc(env(safe-area-inset-bottom) + 14px); font-size: 30px; width: 72px; } #album .prev { left: calc(50% - 82px); } #album .next { left: calc(50% + 10px); }
 @media (orientation: landscape) { #recap { --h: 52svh; } #recap .stack { top: 40%; } #recap .heart { --c: 6.6svh; top: 4%; } }
+@media (orientation: landscape) and (max-height: 600px) { #recap { --h: 47svh; } .card figcaption { height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .card, .card.in, .card.off, .heart .tile, .heart.in .tile, .heart.go .tile, .heart .back, .heart.in .back, .heart.go .back, .heart.go .next { transition-property: opacity; } .heart.beat { animation: none; } }
+/* a phone on its side: the buttons stand beside the island, not in front of the couple */
+@media (orientation: landscape) and (max-height: 600px) {
+  #yes, .solo #yes, .two #again { left: calc(env(safe-area-inset-left) + 5%); margin-left: 0; }
+  .solo #yes { width: calc(var(--s) * 37); font-size: calc(var(--s) * 7.6); }
+  #no, #again, .two #leaf { left: auto; right: calc(env(safe-area-inset-right) + 5%); margin-left: 0; transform: none; }
+  .two #again { right: auto; }
+}

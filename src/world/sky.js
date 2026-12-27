@@ -142,7 +142,8 @@ export class Sky {
     for (let i = 0; i < 3; i++) this.tones['c' + i].value.copy(look.cloud[i]); this.tones.c3.value.copy(look.cloud[2]).lerp(this.white, 0.22);
 
     const aside = span(t, 12.4, 18.5), sink = span(t, 26, 36);
-    this.moon.position.set(Math.round((0.52 + 0.32 * aside) * hw), Math.round((0.8 - 0.52 * aside - 0.5 * sink) * hh), 0);
+    const left = H > W && H < W * 1.85;                                                               // on a short phone the right corner is taken by the sound button, the middle by the words
+    this.moon.position.set(Math.round((left ? -0.8 - 0.04 * aside : 0.52 + 0.32 * aside) * hw), Math.round((0.8 - 0.52 * aside - 0.5 * sink) * hh), 0);
     this.moon.visible = t < 37 && look.stars > 0.45;
     const rise = clamp01((t - T.sun) / 8), up = 1 - (1 - rise) ** 2;
     this.sun.visible = t > T.sun - 0.2;

@@ -40,7 +40,7 @@ export class UI {
     if (best) { no.style.setProperty('--x', best[0] + 'px'); no.style.setProperty('--y', best[1] + 'px'); no.style.setProperty('--r', (Math.random() * 24 - 12).toFixed(1) + 'deg'); }
   }
 
-  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); $('recap').hidden = p !== 'year'; }
+  phase(p) { this.on.phase?.(p); $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); $('recap').hidden = p !== 'year'; }
   reset() { this.dodges = 0; const no = $('no'); no.className = ''; no.removeAttribute('style'); no.hidden = false; $('ask').classList.remove('solo'); this.phase('film'); }
 
   time(phase, t, pt = 0) {
@@ -51,7 +51,7 @@ export class UI {
   }
   caption(c) {
     this.shown = c; const el = $('caption'); if (!c) { el.className = ''; el.replaceChildren(); return; }
-    put(el, this.words[c.id]); el.className = [c.big && 'big', c.day && 'day', c.hand && 'hand'].filter(Boolean).join(' '); el.getBoundingClientRect(); el.classList.add('in');
+    put(el, this.words[c.id]); el.className = [c.big && 'big', c.day && 'day', c.hand && 'hand', c.id === 'dance' && 'dance'].filter(Boolean).join(' '); el.getBoundingClientRect(); el.classList.add('in');
   }
 
   // without 3D: the same words over a picture
