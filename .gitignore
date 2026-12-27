@@ -19,6 +19,3 @@ docs/*
 !docs/PLAN.md
 !docs/RECAP.md
 !docs/REFERENCES.md
-!docs/wireframes/
-docs/wireframes/*
-!docs/wireframes/timeline.svg
