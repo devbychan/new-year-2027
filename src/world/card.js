@@ -26,6 +26,16 @@ const flatShader = (frag, uniforms) => new THREE.ShaderMaterial({ uniforms, side
 
 export class Card {
   constructor(parts, view, scene) {
+    // Match the model to its tap area, including the phone layout and browser bars.
+    const gate = document.getElementById('gate');
+    const measure = () => {
+      const rect = gate.getBoundingClientRect();
+      if (rect.height) this.frame = { height: rect.height, center: rect.top + rect.height / 2 };
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(gate);
+    observer.observe(gate.parentElement);
     this.view = view; this.root = new THREE.Group(); scene.add(this.root);
     this.body = new THREE.Group(); this.root.add(this.body); this.mats = [];
     const piece = (name, x = 0, y = 0, z = 0, of = this.body) => { const g = new THREE.Group(), m = parts[name].clone(); m.material = paper(name === 'card_lantern' ? SPARK : FLAT); this.mats.push(m.material.userData); m.layers.set(2); g.add(m); g.position.set(x, y, z); of.add(g); g.gain = m.material.userData.gain; return g; };
@@ -58,8 +68,7 @@ export class Card {
     this.root.visible = on && open < SPREAD + GROW; if (!this.root.visible) return;
     const { view, root, body } = this, { W, H, s } = view, hw = W / 2, hh = H / 2, time = calm ? 0 : now;
     root.quaternion.copy(view.camera.quaternion); root.position.copy(view.camera.position).addScaledVector(view.dir, -22); root.scale.setScalar(view.u);
-    // the same measures as the words of the cover: see #cover in style.css
-    const wide = W > H, squat = !wide && W / H > 0.54, tall = (Math.min(innerWidth * 0.01, innerHeight * 0.0062) * (wide ? 86 : squat ? 88 : 94)) / s, unit = tall / TALL, y0 = Math.round((0.5 - (wide ? 0.468 : squat ? 0.545 : 0.565)) * H);
+    const tall = this.frame.height / s, unit = tall / TALL, y0 = Math.round(hh - this.frame.center / s);
     const full = Math.max(hw / (HOLE[0] * unit), (hh + Math.abs(y0)) / (HOLE[1] * unit)) * 1.2, k = 1 + (full - 1) * span(open, SPREAD, SPREAD + GROW);
     body.scale.setScalar(unit * k);
     body.position.set(0, y0, 0);

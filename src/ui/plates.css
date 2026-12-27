@@ -18,6 +18,10 @@
 #ui :is(#no, #again), #ui #album button, #ui #sound::before { color: #1f3f8a; }
 #ui #open { padding-inline: 1.7em; }
 #ui :is(#open, #again, #leaf) { bottom: calc(env(safe-area-inset-bottom) + 10% - var(--lift, 10px)); }
+/* Keep the scroll clear of both the door and the phone's home indicator. */
+@media (orientation: portrait), (max-height: 600px) {
+  #ui #open { bottom: calc(max(6%, 32px, env(safe-area-inset-bottom) + 22px) - var(--lift, 10px)); }
+}
 #yes, #no { --space: .34em; bottom: calc(env(safe-area-inset-bottom) + 8% - var(--lift, 10px)); }
 #ui #sound, #ui #album button { --lift: 6px; --sink: 4px; }
 #ui #sound::before { translate: 0 calc(var(--lift, 6px) / -2 + var(--press, 0px)); }
