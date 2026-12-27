@@ -73,7 +73,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 .lamp.on i { opacity: .85; transition: opacity .5s steps(5); animation: breathe 2.6s .5s steps(8) infinite alternate; }
 @keyframes catch { 0%, 100% { opacity: 0; } 50% { opacity: .32; } }
 @keyframes breathe { from { opacity: .85; } to { opacity: .5; } }
-#loadText { position: absolute; left: 4%; right: 4%; top: calc(39% + var(--c) * 44); text-align: center; font-size: calc(var(--s) * 6.6); line-height: 1.32; }
+#loadText { white-space: pre-line; position: absolute; left: 4%; right: 4%; top: calc(39% + var(--c) * 44); text-align: center; font-size: calc(var(--s) * 6.6); line-height: 1.32; }
 @media (prefers-reduced-motion: reduce) { #askTitle, #no, #no .point, #open:not(:disabled), .lamp.next .lit, .lamp.on i { animation: none; } }
 @media (orientation: landscape) { #gate { --cy: 46.8%; height: calc(var(--s) * 86); } #caption, #coverText { top: calc(env(safe-area-inset-top) + 5.5%); } #askTitle, #endText { top: calc(env(safe-area-inset-top) + 5%); } #askTitle { font-size: calc(var(--s) * 19); } #endText { font-size: calc(var(--s) * 8); } }
 /* the shorter the screen, the higher the words, so that they stay clear of the roof */
