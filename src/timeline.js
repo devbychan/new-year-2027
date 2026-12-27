@@ -2,6 +2,7 @@
 export const T = {
   wave: 0, pray: 6.2, wish: 9, count: 12.6, launch: 16.9, fire: 17.7, thanks: 26, dawn: 36.6, sun: 38.6, turn: 45, bow: 46.6, ask: 54.4,
 };
+export const CARD = 5.4, SPREAD = 1.7;                // the card opens and the village appears, before the film; when the village fills the screen
 export const DANCE = 8.2;                              // how long they dance with the money
 
 export const CAPTIONS = [
@@ -16,13 +17,13 @@ export const CAPTIONS = [
 
 // camera: from one shot to the next between these times
 export const CAMERA = [
-  { at: 0, shot: 'far' }, { from: 0, at: 6, shot: 'wide' }, { from: 25.2, at: 28, shot: 'couple' },
+  { at: 0, shot: 'village' }, { from: 0, at: 6, shot: 'wide' }, { from: 25.2, at: 28, shot: 'couple' },
   { from: 36.2, at: 39.4, shot: 'dawn' }, { from: 44.2, at: 46.6, shot: 'bow' }, { from: 53.4, at: 55, shot: 'ask' },
 ];
 
 // light: from one look to the next between these times
 export const LOOKS = [
-  { at: 0, look: 'night' }, { from: 17.4, at: 20, look: 'party' }, { from: 37, at: 40.4, look: 'dawn' }, { from: 41, at: 43.4, look: 'morning' }, { from: 43.5, at: 45.8, look: 'day' },
+  { at: 0, look: 'fairy' }, { from: 3, at: 6, look: 'night' }, { from: 17.4, at: 20, look: 'party' }, { from: 37, at: 40.4, look: 'dawn' }, { from: 41, at: 43.4, look: 'morning' }, { from: 43.5, at: 45.8, look: 'day' },
 ];
 
 // bursts: time, x and y as shares of the half picture, radius in art pixels, colour, kind

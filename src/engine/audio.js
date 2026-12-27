@@ -26,6 +26,7 @@ export class Sound {
   whistle(v = 0.035) { this.tone(700, v, 0.75, { to: 1900, attack: 0.1 }); }
   sparkle(v = 0.05) { [1568, 2093, 2637, 3136].forEach((f, i) => this.tone(f, v, 0.5, { at: i * 0.07 })); }
   heartbeat() { for (const at of [0, 0.24, 0.95, 1.19]) this.tone(96, at % 0.95 ? 0.16 : 0.22, 0.16, { to: 52, at }); }
+  unfold() { [523, 659, 784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.07, 1.1, { at: 0.35 + i * 0.12 })); [1319, 1760, 2093, 2637].forEach((f, i) => this.tone(f, 0.04, 1.3, { at: 1.7 + i * 0.1 })); }
   flip() { this.tone(1500, 0.018, 0.05, { type: 'triangle', to: 620 }); this.tone(330, 0.035, 0.07, { type: 'triangle', to: 180, at: 0.03 }); }
   pop() { this.tone(520, 0.16, 0.12, { type: 'triangle', to: 220 }); }
   boing() { this.tone(260, 0.16, 0.22, { type: 'triangle', to: 760 }); }

@@ -27,6 +27,9 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #open:disabled { opacity: .75; cursor: default; }
 #open:not(:disabled) { animation: nudge 1.8s steps(6) infinite; }
 @keyframes nudge { 0%, 60%, 100% { margin-bottom: 0; } 75% { margin-bottom: 9px; } }
+/* the card is in the picture (world/card.js); this only takes the taps on it */
+#gate { position: absolute; left: 50%; top: var(--cy); width: calc(var(--s) * 72); height: calc(var(--s) * 94); transform: translate(-50%, -50%); cursor: pointer; pointer-events: auto; --cy: 56.5%; } .opening #gate { display: none; }
+#cover.opening #coverText, #cover.opening #open { animation: none; opacity: 0; transition: opacity .3s; pointer-events: none; }
 #cover { transition: opacity .5s; } #cover.gone { opacity: 0; } #cover.gone button { pointer-events: none; }
 #askTitle { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 9%); text-align: center; font-weight: 400; white-space: nowrap; line-height: 1; font-size: calc(var(--s) * 19); color: #ffe27a; --e: #a82f42;
   text-shadow: 4px 0 var(--e), -4px 0 var(--e), 0 4px var(--e), 0 -4px var(--e), 3px 3px var(--e), -3px 3px var(--e), 3px -3px var(--e), -3px -3px var(--e), 0 9px var(--e), 0 12px #0003; animation: slam .55s cubic-bezier(.2, 1.7, .4, 1) both, wob 1.6s .6s steps(5) infinite alternate; }
@@ -48,10 +51,10 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #sound[aria-pressed=false]::before { color: #ffffff90; box-shadow: 0 9px, 0 12px, 3px 9px, 3px 12px, 6px 6px, 6px 9px, 6px 12px, 6px 15px, 9px 3px, 9px 6px, 9px 9px, 9px 12px, 9px 15px, 9px 18px, 15px 6px, 21px 6px, 18px 9px, 18px 12px, 15px 15px, 21px 15px; }
 .flat #view { display: none; } .flat body { background: none; } .flat { background: #1d2b64 url(/poster.png) center / cover; }
 @media (prefers-reduced-motion: reduce) { #askTitle, #open:not(:disabled) { animation: none; } }
-@media (orientation: landscape) { #caption, #coverText { top: calc(env(safe-area-inset-top) + 5.5%); } #askTitle, #endText { top: calc(env(safe-area-inset-top) + 5%); } #askTitle { font-size: calc(var(--s) * 19); } #endText { font-size: calc(var(--s) * 8); } }
+@media (orientation: landscape) { #gate { --cy: 46.8%; height: calc(var(--s) * 86); } #caption, #coverText { top: calc(env(safe-area-inset-top) + 5.5%); } #askTitle, #endText { top: calc(env(safe-area-inset-top) + 5%); } #askTitle { font-size: calc(var(--s) * 19); } #endText { font-size: calc(var(--s) * 8); } }
 /* the shorter the screen, the higher the words, so that they stay clear of the roof */
 @media (orientation: portrait) { #caption, #coverText { top: calc(env(safe-area-inset-top) + clamp(9%, 44.4% - 54.8vw, 17%)); } #askTitle { top: calc(env(safe-area-inset-top) + clamp(5%, 22.8% - 27.6vw, 9%)); } #endText { top: calc(env(safe-area-inset-top) + clamp(5%, 16.1% - 17.2vw, 7.5%)); } }
-@media (orientation: portrait) and (min-aspect-ratio: 27/50) { #askTitle { font-size: calc(var(--s) * 17); } #endText { font-size: calc(var(--s) * 8.5); } }
+@media (orientation: portrait) and (min-aspect-ratio: 27/50) { #gate { --cy: 54.5%; height: calc(var(--s) * 88); } #askTitle { font-size: calc(var(--s) * 17); } #endText { font-size: calc(var(--s) * 8.5); } }
 /* the year in pictures */
 #recap { --h: 45svh; --p: min(72vw, var(--h) * .75); --l: min(89vw, var(--h) * 1.333); }
 @supports not (height: 1svh) { #recap { --h: 45vh; } }

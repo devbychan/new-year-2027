@@ -4,7 +4,8 @@ import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // p: what the camera looks at; w: how many units fit across; e, yaw: angles; off: where p sits, as a share of half the height
 export const SHOTS = {
-  far: { p: V(0, 1.2, 0), w: 36, e: 17, yaw: 12, off: -0.17 },
+  door: { p: V(0, 1.2, 0), w: 17, e: 20, yaw: 4, off: -0.1 },
+  village: { p: V(0, 1.2, 0), w: 25, e: 22, yaw: 16, off: -0.17 },
   wide: { p: V(0, 1.2, 0), w: 13.4, e: 30, yaw: 45, off: -0.17 },
   year: { p: V(0, 1.2, 0), w: 15, e: 30, yaw: 45, off: -0.66 },
   couple: { p: V(1.5, 1.5, 1.5), w: 6.3, e: 18, yaw: 45, off: -0.36, h: 1.62, drop: 0.14 },

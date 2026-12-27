@@ -10,6 +10,9 @@ const look = (o) => ({ ...o, sky: o.sky.map(inv), cloud: o.cloud.map(inv), paper
 export const LOOKS_BY_NAME = {
   night: look({ palette: 'night', sky: ['#1d2b64', '#2f4a94', '#5a86c8'], cloud: ['#3f62ac', '#5a86c8', '#84b0e0'], paper: '#ffcf7a', paperGain: 1.05, red: '#e8505c', blue: '#4d89c0', lampGain: 1,
     hemiSky: '#a8c0ff', hemiGround: '#8a7488', hemi: 2.0, key: '#d8e0ff', keyI: 1.35, fill: '#ffe0c8', fillI: 0.75, rim: '#7cc8f0', rimI: 1.2, lamp: 1, sat: 1.2, bloom: 0.36, stars: 1 }),
+  // the village the card opens on
+  fairy: look({ palette: 'night', sky: ['#2a2f7c', '#7a5cb8', '#f2a0c0'], cloud: ['#7a68b8', '#b48ccc', '#f0bcd4'], paper: '#ffd98a', paperGain: 1.15, red: '#e8505c', blue: '#4d89c0', lampGain: 1.05,
+    hemiSky: '#c0b8ff', hemiGround: '#a07c90', hemi: 2.15, key: '#ece0ff', keyI: 1.45, fill: '#ffdcc8', fillI: 0.9, rim: '#ffa8d0', rimI: 1.4, lamp: 1.1, sat: 1.25, bloom: 0.44, stars: 1 }),
   party: look({ palette: 'night', sky: ['#26387a', '#4a4fa8', '#8a86d8'], cloud: ['#5a5cae', '#8a86d8', '#b0a8e8'], paper: '#ffcf7a', paperGain: 1.05, red: '#e8505c', blue: '#4d89c0', lampGain: 1,
     hemiSky: '#b4b8ff', hemiGround: '#947488', hemi: 2.1, key: '#ece0ff', keyI: 1.4, fill: '#ffe0c8', fillI: 0.8, rim: '#a8b8f8', rimI: 1.2, lamp: 1, sat: 1.2, bloom: 0.32, stars: 0.8 }),
   dawn: look({ palette: 'dawn', sky: ['#6c74c4', '#f4a09a', '#ffe7a3'], cloud: ['#d88aa4', '#f8b09c', '#ffd8a8'], paper: '#ffe7a3', paperGain: 0.8, red: '#dc5058', blue: '#5f86c9', lampGain: 0.7,
