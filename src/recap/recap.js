@@ -29,7 +29,7 @@ export class Recap {
     { const last = YEAR.at(-1); if (this.looks.at(-1)?.look !== last) this.looks.push({ at: this.heart, look: last, time: 0.8 }); }
     this.poses.push({ at: this.heart + 0.3, pose: 'heart', blend: 0.6 }, { at: this.end - 0.8, t0: this.end - 15.2, pose: 'wave', blend: 0.6 });
   }
-  start() { this.on = true; this.held = false; this.now = -2; this.cards = []; this.stack.replaceChildren(); this.sky.replaceChildren(); this.sky.className = 'heart'; this.month.textContent = ''; this.box.className = ''; this.box.hidden = false; this.photos.load(); }
+  start() { this.on = true; this.held = false; this.wait = null; this.now = -2; this.cards = []; this.stack.replaceChildren(); this.sky.replaceChildren(); this.sky.className = 'heart'; this.month.textContent = ''; this.box.className = ''; this.box.hidden = false; this.photos.load(); }
   stop() { this.on = false; this.box.hidden = true; this.stack.replaceChildren(); this.sky.replaceChildren(); this.cards = []; this.now = -2; }
 
   // -1 before the first picture, their number once all are shown
@@ -38,14 +38,21 @@ export class Recap {
   // moves the clock; a picture still on its way holds it for a while, one that is lost is passed over
   step(pt, dt) {
     if (this.held) return pt;
-    let next = pt + dt, i = this.at(next);
-    if (i !== this.now && i >= 0 && i < this.items.length) {
-      const s = this.items[i].p.state;
-      if (s !== 'ready') { this.since ??= performance.now(); if (s !== 'lost' && performance.now() - this.since < PATIENCE) return pt; next = this.items[i].to; }
+    let next = this.wait?.from ?? pt + dt, i = this.at(next);
+    while (i !== this.now && i >= 0 && i < this.items.length) {
+      const item = this.items[i], s = item.p.state;
+      if (s === 'ready') break;
+      if (this.wait !== item) { this.wait = item; this.since = performance.now(); }
+      if (s !== 'lost' && performance.now() - this.since < PATIENCE) return pt;
+      next = item.to; i++;
     }
-    this.since = null; return next;
+    this.wait = null; return next;
   }
-  skip(pt) { const i = this.at(pt); return i < 0 ? INTRO : i < this.items.length ? this.items[i].to : Math.max(pt, this.end - 1.5); }
+  skip(pt) {
+    const i = this.at(pt);
+    if (i === this.items.length) return Math.max(pt, this.end - 1.5);
+    return this.step(pt, (i < 0 ? INTRO : this.items[i].to) - pt);
+  }
 
   draw(pt) {
     const i = this.at(pt), n = this.items.length;
