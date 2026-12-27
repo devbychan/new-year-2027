@@ -2,12 +2,11 @@
 const calm = () => {};
 let want = false, lock = null, asking = false, clip = null, timer = 0;
 
-// Browsers without a wake lock (older iPhones, some in-app browsers) keep the screen on while a video plays: a tiny silent one, see CREDITS.md
+// Browsers without a wake lock (older iPhones, some in-app browsers) keep the screen on while a video plays: a tiny silent one, see CREDITS.md. It is not muted, so on those iPhones it also lets the music through when the ringer is off
 function video() {
   if (clip) return clip;
   clip = Object.assign(document.createElement('video'), { playsInline: true, preload: 'auto', tabIndex: -1 });
   clip.setAttribute('playsinline', ''); clip.setAttribute('aria-hidden', 'true'); clip.disableRemotePlayback = true;
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.audioSession) clip.muted = true;                 // with sound it could undo the silent switch, and here nothing else can stop that
   clip.addEventListener('timeupdate', () => { if (clip.currentTime > 0.5) clip.currentTime = Math.random() * 0.3; });   // round and round, without loop: Safari may let the screen sleep over a looped one
   clip.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
   for (const [type, src] of [['video/mp4', 'awake.mp4'], ['video/webm', 'awake.webm']]) clip.append(Object.assign(document.createElement('source'), { type, src }));

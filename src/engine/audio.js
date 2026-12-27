@@ -3,15 +3,17 @@ const FILES = { box: 'audio/box.m4a', polka: 'audio/polka.m4a', b1: 'audio/bang1
 export class Sound {
   constructor() { this.raw = Object.fromEntries(Object.entries(FILES).map(([k, u]) => [k, fetch(u).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).catch(() => null)])); this.buf = {}; this.on = true; this.playing = {}; }
   start() {                                           // must run inside a tap
-    if (this.ctx) return; try { navigator.audioSession.type = 'ambient'; } catch {}      // an iPhone with the ringer off stays silent, even while the clip in phone.js plays
+    if (this.ctx) return; this.session();
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const c = this.ctx = new C(); this.out = c.createGain(); this.out.gain.value = this.on ? 1 : 0;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8; this.out.connect(lim).connect(c.destination);
     c.resume?.();
     for (const k in this.raw) this.raw[k].then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) { this.buf[k] = b; const w = this.wait?.[k]; if (w) { delete this.wait[k]; this.loop(k, w.v, w.fade); } } }).catch(() => {});
   }
+  // an iPhone with the ringer off plays all the same, as long as the sound button of the page is on
+  session() { try { navigator.audioSession.type = this.on ? 'playback' : 'ambient'; } catch {} }
   wake() { if (this.ctx && this.ctx.state !== 'running' && !document.hidden) this.ctx.resume(); }     // after a call or another app took the sound
-  mute(m) { this.on = !m; if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.05); }
+  mute(m) { this.on = !m; this.session(); if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.05); }
   pause(p) { if (this.ctx) p ? this.ctx.suspend() : this.ctx.resume(); }
   loop(k, v, fade = 1) {
     if (!this.ctx) return; if (!this.buf[k]) { (this.wait ??= {})[k] = { v, fade }; return; }
