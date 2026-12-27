@@ -19,7 +19,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #caption span { opacity: 0; transform: translateY(0.5em); }
 #caption.in span { opacity: 1; transform: none; transition: opacity .3s, transform .45s cubic-bezier(.2, 1.6, .4, 1); }
 #caption.in span + span { transition-delay: .16s; }
-#caption.out span { opacity: 0; transition: opacity .28s; }
+#caption.out span { opacity: 0; transform: none; transition: opacity .28s; }   /* fades where it stands */
 #coverText span + span { font-size: 0.78em; }
 .btn, #open, #again, #yes, #no { font: inherit; border: 0; border-radius: 6px; cursor: pointer; color: #2b3a7c; background: #fff; box-shadow: 0 5px 0 #0003, inset 0 -5px 0 #d8e2f4; font-size: calc(var(--s) * 5.6); padding: .62em 1.5em .7em; min-height: 52px; }
 #ui button:active { translate: 0 3px; }
