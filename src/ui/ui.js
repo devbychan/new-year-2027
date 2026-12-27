@@ -38,7 +38,7 @@ export class UI {
     if (best) { no.style.setProperty('--x', best[0] + 'px'); no.style.setProperty('--y', best[1] + 'px'); no.style.setProperty('--r', (Math.random() * 24 - 12).toFixed(1) + 'deg'); }
   }
 
-  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(null); }
+  phase(p) { $('ask').hidden = p !== 'ask'; $('end').hidden = p !== 'end'; if (p !== 'film') this.caption(p === 'dance' ? { id: 'dance', day: true, big: true } : null); }
   reset() { this.dodges = 0; const no = $('no'); no.className = ''; no.removeAttribute('style'); no.hidden = false; $('ask').classList.remove('solo'); this.phase('film'); }
 
   time(phase, t) {
@@ -53,5 +53,5 @@ export class UI {
   }
 
   // without 3D: the same words over a picture
-  still() { const seq = CAPTIONS; let i = 0; const next = () => { if (i >= seq.length) return this.phase('ask'); this.caption(seq[i++]); setTimeout(next, 3200); }; next(); this.on.yes = () => this.phase('end'); }
+  still() { const seq = CAPTIONS; let i = 0; const next = () => { if (i >= seq.length) return this.phase('ask'); this.caption(seq[i++]); setTimeout(next, 3200); }; next(); this.on.yes = () => { this.phase('dance'); setTimeout(() => this.phase('end'), 3200); }; }
 }

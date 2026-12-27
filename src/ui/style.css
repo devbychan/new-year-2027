@@ -10,6 +10,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 .ink, #caption, #coverText, #endSign { text-shadow: 2px 0 var(--e), -2px 0 var(--e), 0 2px var(--e), 0 -2px var(--e), 1.5px 1.5px var(--e), -1.5px 1.5px var(--e), 1.5px -1.5px var(--e), -1.5px -1.5px var(--e), 0 5px var(--e); }
 #caption, #coverText { position: absolute; left: 4%; right: 4%; top: calc(env(safe-area-inset-top) + 17%); text-align: center; font-weight: 400; font-size: calc(var(--s) * 7.6); line-height: 1.32; }
 #caption span, #coverText span { display: block; }
+#caption span { word-break: keep-all; text-wrap: balance; }
 #caption.big { font-size: calc(var(--s) * 9.4); }
 #caption.big span + span { font-size: 0.74em; margin-top: 0.12em; }
 #caption.hand { font-size: calc(var(--s) * 7); }

@@ -15,7 +15,7 @@ export function script({ to, from, note }) {
     night: rows(L['소원']), hny: rows(L['불꽃놀이']), thanks1: rows(L['감사 1']), thanks2: rows(L['감사 2']),
     note: note ? note.split('\n') : rows(L['한마디']),
     last: [...rows(L['세배']), sign].filter(Boolean),
-    ask: L['질문'], yes: L['질문 버튼 (예)'], no: L['질문 버튼 (아니요)'], end: rows(L['마지막 화면']), sign,
+    ask: L['질문'], yes: L['질문 버튼 (예)'], no: L['질문 버튼 (아니요)'], dance: rows(L['춤출 때']), end: rows(L['마지막 화면']), sign,
     open: L['첫 화면 버튼'], loading: L['첫 화면 버튼 (준비 중)'], again: L['다시 보기 버튼'],
   };
 }
