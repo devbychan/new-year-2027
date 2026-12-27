@@ -9,6 +9,7 @@ npm run build     # dist/
 npm run photos    # 한 해 사진을 줄이고 암호화해 public/photos/에 넣기 (macOS)
 npm run single    # 두 번 눌러 여는 파일 하나(미리보기.html)로 만들기
 npm run model     # Blender로 모델을 다시 만들기 (예: BLENDER=/Applications/Blender.app/Contents/MacOS/Blender npm run model)
+npm run props     # Blender로 리캡의 사진별 소품을 다시 만들기 (BLENDER는 위와 같음)
 ```
 
 - 받는 분, 보내는 사람, 한마디는 주소의 `#` 뒤에 담깁니다. `/make/`에서 링크를 만듭니다. 저장소와 서버에는 남지 않지만, 링크를 가진 사람은 읽을 수 있습니다.
