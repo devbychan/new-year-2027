@@ -21,6 +21,7 @@
 function stuck() {
   if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', stuck);
   var b = document.getElementById('open'); if (!b.disabled || window.__ny) return;
+  document.getElementById('load').hidden = true; document.getElementById('cover').inert = false;
   if (location.protocol === 'file:') { document.getElementById('coverText').textContent = '이 파일은 바로 열 수 없어요. 같은 폴더의 미리보기.html을 열어 주세요.'; b.hidden = true; return; }
   b.disabled = false; b.textContent = '다시 불러오기'; b.onclick = function () { location.reload(); };
 }
@@ -35,7 +36,7 @@ setTimeout(stuck, 15000);
 <main id="ui">
   <p id="caption" aria-live="polite"></p>
   <section id="recap" hidden></section>
-  <section id="cover">
+  <section id="cover" inert>
     <h1 id="coverText"></h1>
     <div id="gate" aria-hidden="true"></div>
     <button id="open" type="button" disabled>불러오는 중</button>
@@ -53,8 +54,24 @@ setTimeout(stuck, 15000);
   </section>
   <section id="album" role="dialog" aria-label="사진첩" hidden></section>
   <button id="sound" type="button" hidden aria-pressed="true" aria-label="소리 끄기"></button>
+  <section id="load" role="progressbar" aria-labelledby="loadText" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+    <svg width="0" height="0" aria-hidden="true"><defs>
+      <g id="lampOff"><path fill="#141b45" d="M8 0h1v3h-1z"/><path fill="#2a2350" d="M6 3h5v1h-5z"/><path fill="#2a2350" d="M4 4h9v1h-9z"/><path fill="#4a4168" d="M3 5h11v1h-11z"/><path fill="#4c2c5c" d="M3 6h11v1h-11z"/><path fill="#4c2c5c" d="M2 7h13v5h-13z"/><path fill="#573468" d="M6 6h5v6h-5z"/><path fill="#3d2450" d="M5 6h1v6h-1z"/><path fill="#3d2450" d="M11 6h1v6h-1z"/><path fill="#3d2450" d="M14 7h1v5h-1z"/><path fill="#2b3a80" d="M2 12h13v5h-13z"/><path fill="#2b3a80" d="M3 17h11v1h-11z"/><path fill="#33458f" d="M6 12h5v6h-5z"/><path fill="#24306c" d="M5 12h1v6h-1z"/><path fill="#24306c" d="M11 12h1v6h-1z"/><path fill="#24306c" d="M14 12h1v5h-1z"/><path fill="#4a4168" d="M3 18h11v1h-11z"/><path fill="#2a2350" d="M4 19h9v1h-9z"/><path fill="#2a2350" d="M6 20h5v1h-5z"/><path fill="#141b45" d="M8 21h1v1h-1z"/><path fill="#4a4168" d="M7 22h3v1h-3z"/><path fill="#4c2c5c" d="M7 23h3v3h-3z"/><path fill="#4c2c5c" d="M8 26h1v1h-1z"/></g>
+      <g id="lampOn"><path fill="#141b45" d="M8 0h1v3h-1z"/><path fill="#8a3c28" d="M6 3h5v1h-5z"/><path fill="#8a3c28" d="M4 4h9v1h-9z"/><path fill="#ffc94e" d="M3 5h11v1h-11z"/><path fill="#f0485c" d="M3 6h11v1h-11z"/><path fill="#f0485c" d="M2 7h13v5h-13z"/><path fill="#ff8a78" d="M6 6h5v6h-5z"/><path fill="#c8344e" d="M5 6h1v6h-1z"/><path fill="#c8344e" d="M11 6h1v6h-1z"/><path fill="#c8344e" d="M14 7h1v5h-1z"/><path fill="#4a86d8" d="M2 12h13v5h-13z"/><path fill="#4a86d8" d="M3 17h11v1h-11z"/><path fill="#8cc4f4" d="M6 12h5v6h-5z"/><path fill="#3566b8" d="M5 12h1v6h-1z"/><path fill="#3566b8" d="M11 12h1v6h-1z"/><path fill="#3566b8" d="M14 12h1v5h-1z"/><path fill="#fff0b8" d="M7 9h3v6h-3z"/><path fill="#ffc94e" d="M3 18h11v1h-11z"/><path fill="#8a3c28" d="M4 19h9v1h-9z"/><path fill="#8a3c28" d="M6 20h5v1h-5z"/><path fill="#141b45" d="M8 21h1v1h-1z"/><path fill="#ffc94e" d="M7 22h3v1h-3z"/><path fill="#f0485c" d="M7 23h3v3h-3z"/><path fill="#f0485c" d="M8 26h1v1h-1z"/></g>
+      <path id="line" d="M0 0h13v1h-13zM13 -1h10v1h-10zM23 -2h6v1h-6zM29 -3h6v1h-6zM35 -4h4v1h-4zM39 -5h4v1h-4zM43 -6h4v1h-4zM47 -7h3v1h-3zM50 -8h4v1h-4zM54 -9h3v1h-3zM57 -10h3v1h-3zM60 -11h2v1h-2zM62 -12h3v1h-3zM65 -13h3v1h-3zM68 -14h2v1h-2zM70 -15h2v1h-2zM72 -16h3v1h-3zM75 -17h2v1h-2zM77 -18h2v1h-2zM79 -19h2v1h-2zM81 -20h2v1h-2zM83 -21h2v1h-2zM85 -22h2v1h-2zM87 -23h2v1h-2zM89 -24h2v1h-2zM91 -25h2v1h-2zM93 -26h1v1h-1zM94 -27h2v1h-2zM96 -28h2v1h-2zM98 -29h2v1h-2zM100 -30h1v1h-1zM101 -31h2v1h-2zM103 -32h2v1h-2zM105 -33h1v1h-1zM106 -34h2v1h-2zM108 -35h1v1h-1zM109 -36h2v1h-2zM111 -37h1v1h-1zM112 -38h2v1h-2zM114 -39h1v1h-1zM115 -40h2v1h-2zM117 -41h1v1h-1zM118 -42h2v1h-2zM120 -43h1v1h-1zM121 -44h1v1h-1zM122 -45h2v1h-2zM124 -46h1v1h-1zM125 -47h1v1h-1zM126 -48h2v1h-2zM128 -49h1v1h-1zM129 -50h1v1h-1zM130 -51h2v1h-2zM132 -52h1v1h-1zM133 -53h1v1h-1zM134 -54h1v1h-1zM135 -55h2v1h-2zM137 -56h1v1h-1zM138 -57h1v1h-1zM139 -58h1v1h-1zM140 -59h1v1h-1zM141 -60h2v1h-2zM143 -61h1v1h-1zM144 -62h1v1h-1zM145 -63h1v1h-1zM146 -64h1v1h-1zM147 -65h1v1h-1zM148 -66h1v1h-1zM149 -67h1v1h-1zM150 -68h2v1h-2zM152 -69h1v1h-1zM153 -70h1v1h-1zM154 -71h1v1h-1zM155 -72h1v1h-1zM156 -73h1v1h-1zM157 -74h1v1h-1zM158 -75h1v1h-1zM159 -76h1v1h-1zM160 -77h1v1h-1zM161 -78h1v1h-1zM162 -79h1v1h-1zM163 -80h1v1h-1zM164 -81h1v1h-1zM165 -82h1v1h-1zM166 -83h1v1h-1zM167 -84h1v1h-1zM168 -85h1v1h-1zM169 -86h1v1h-1zM170 -87h1v1h-1zM171 -88h1v1h-1zM172 -89h1v1h-1zM173 -90h1v1h-1zM174 -91h1v1h-1zM175 -92h1v1h-1zM176 -93h1v1h-1zM177 -94h1v1h-1zM178 -95h1v1h-1zM179 -96h1v1h-1zM180 -97h1v1h-1zM181 -98h1v1h-1zM182 -99h1v1h-1zM183 -100h1v1h-1zM184 -102h1v2h-1zM185 -103h1v1h-1zM186 -104h1v1h-1zM187 -105h1v1h-1zM188 -106h1v1h-1zM189 -107h1v1h-1zM190 -108h1v1h-1zM191 -109h1v1h-1zM192 -111h1v2h-1zM193 -112h1v1h-1zM194 -113h1v1h-1zM195 -114h1v1h-1zM196 -115h1v1h-1zM197 -116h1v1h-1zM198 -118h1v2h-1zM199 -119h1v1h-1z"/>
+    </defs></svg>
+    <div id="lamps" aria-hidden="true">
+      <svg class="line" viewBox="-200 -120 401 121"><use href="#line"/><use href="#line" transform="translate(1) scale(-1 1)"/></svg>
+      <div class="lamp" style="--x:-48;--y:-7"><i></i><svg viewBox="0 0 17 27"><use href="#lampOff"/></svg><svg class="lit" viewBox="0 0 17 27"><use href="#lampOn"/></svg></div>
+      <div class="lamp" style="--x:-24;--y:-2"><i></i><svg viewBox="0 0 17 27"><use href="#lampOff"/></svg><svg class="lit" viewBox="0 0 17 27"><use href="#lampOn"/></svg></div>
+      <div class="lamp" style="--x:0;--y:0"><i></i><svg viewBox="0 0 17 27"><use href="#lampOff"/></svg><svg class="lit" viewBox="0 0 17 27"><use href="#lampOn"/></svg></div>
+      <div class="lamp" style="--x:24;--y:-2"><i></i><svg viewBox="0 0 17 27"><use href="#lampOff"/></svg><svg class="lit" viewBox="0 0 17 27"><use href="#lampOn"/></svg></div>
+      <div class="lamp" style="--x:48;--y:-7"><i></i><svg viewBox="0 0 17 27"><use href="#lampOff"/></svg><svg class="lit" viewBox="0 0 17 27"><use href="#lampOn"/></svg></div>
+    </div>
+    <p id="loadText">등불을 밝히고 있어요</p>
+  </section>
 </main>
-<noscript>이 페이지를 보려면 자바스크립트가 필요합니다. 새해 복 많이 받으세요!</noscript>
+<noscript><style>#load { display: none; }</style>이 페이지를 보려면 자바스크립트가 필요합니다. 새해 복 많이 받으세요!</noscript>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

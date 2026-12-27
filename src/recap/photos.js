@@ -18,10 +18,10 @@ export class Photos {
     const d = await r.arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, this.k, d.slice(12));
   }
   // then the pictures in order, a few at a time
-  load() {
-    if (this.waiting) return; let next = 0;
-    const one = async () => { while (next < this.list.length) await this.get(this.list[next++]); };
-    this.waiting = Promise.all(Array.from({ length: AT_ONCE }, one));
+  load(step) {
+    if (this.waiting) return this.waiting; let next = 0, came = 0;
+    const one = async () => { while (next < this.list.length) { await this.get(this.list[next++]); step?.(++came / this.list.length); } };
+    return this.waiting = Promise.all(Array.from({ length: AT_ONCE }, one));
   }
   async get(p) {
     for (let go = 0; go < 3; go++) try {
