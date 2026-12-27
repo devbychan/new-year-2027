@@ -40,20 +40,23 @@ addEventListener('hashchange', () => location.reload());
 const PATIENCE = 20000, load = new Lanterns(words.lamps), got = { world: load.part(7), card: load.part(3), sound: load.part(12), photos: load.part(card.key ? 42 : 0), props: load.part(card.key ? 12 : 0) };
 const late = new Promise((r) => setTimeout(r, PATIENCE - performance.now())); let fetched; const models = new Promise((r) => (fetched = r));
 
+// the font comes in small pieces, each fetched when one of its letters is first shown: ask for all of them now, or a rare letter shows in another font for a moment
+const letters = (text) => Promise.resolve(document.fonts?.load('20px Jua', text)).catch(() => {}), spoken = letters(Object.values(words).flat().join(''));
+
 // the pictures of the year, if the link has the key to them
-const photos = new Photos(card.key); let recap = null, album = null, seen = false, shown; const ready3d = new Promise((r) => (shown = r));
+const photos = new Photos(card.key); let recap = null, album = null, told = null, seen = false, shown; const ready3d = new Promise((r) => (shown = r));
 const opened = photos.open().then((ok) => {
   if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words);
   for (const id of ['recap', 'album']) dressButtons(document.getElementById(id));
   document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.textContent = words.leaf; b.onclick = () => album.open(b);
-  document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월' + words.yearHint + words.leaf + words.close).catch(() => {});
+  told = letters(photos.list.map((p) => p.words + p.place).join('') + '0123456789월·');
 });
 
 const canvas = document.getElementById('view');
 let world = null;
 boot().catch(flat).then(() => { fetched(); shown(world); });
 // what the card needs comes first, the pictures and the props after it
-const rest = [Promise.all(Object.values(sound.raw)).then(() => got.sound()), Promise.all([opened, models]).then(() => recap && photos.load(got.photos)).then(() => got.photos()), Promise.all([ready3d, opened]).then(([w]) => recap && w?.stage.load(got.props)).then(() => got.props())];
+const rest = [spoken, opened.then(() => told), Promise.all(Object.values(sound.raw)).then(() => got.sound()), Promise.all([opened, models]).then(() => recap && photos.load(got.photos)).then(() => got.photos()), Promise.all([ready3d, opened]).then(([w]) => recap && w?.stage.load(got.props)).then(() => got.props())];
 ready3d.then((w) => w && Promise.race([Promise.allSettled(rest), late])).then(() => load.end());
 
 function flat(e) { console.warn('3D is not available here, showing the picture instead', e); document.documentElement.classList.add('flat'); world = null; ui.ready(); if (at.phase !== 'cover') ui.still(); }
@@ -164,7 +167,7 @@ async function boot() {
   };
   renderer.setAnimationLoop(loop);
   draw();
-  try { await Promise.race([document.fonts.load('20px Jua', words.cover.join('') + words.ask), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+  try { await Promise.race([spoken, new Promise((r) => setTimeout(r, 2500))]); } catch {}
   ui.ready(); if (card.key) opened.then(() => recap && setTimeout(() => { pipe.palette('seasons'); setTimeout(() => pipe.palette('polar'), 60); }, 400));   // worked out ahead, while the cover is up
 
   // drag to look round, tap for fireworks at night, petals by day
