@@ -119,15 +119,13 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 /* the heart of all the pictures: --c is one picture; the heart behind is 7.9 of them wide and 8.2 high, see recap.js */
 #recap .heart { --c: min(12vw, 5.9svh); position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 13%); width: calc(var(--c) * 7.9); height: calc(var(--c) * 8.2); transform: translateX(-50%); visibility: hidden; } #recap .heart.in { visibility: visible; }
 .heart .back { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; transform: scale(0); transform-origin: 50% 46%; } .heart.in .back { transform: none; transition: transform .55s cubic-bezier(.2, 1.5, .4, 1); }
-.heart .tiles { position: absolute; inset: 0; } .heart .tile, .heart .next { position: absolute; width: var(--c); height: var(--c); left: calc(50% + (var(--x) - .5) * var(--c)); top: calc((var(--y) + .65) * var(--c)); }
+.heart .tiles { position: absolute; inset: 0; } .heart .tile { position: absolute; width: var(--c); height: var(--c); left: calc(50% + (var(--x) - .5) * var(--c)); top: calc((var(--y) + .65) * var(--c)); }
 .heart .tile { padding: 1px; transform: translate(calc(var(--x) * var(--c) * -1), calc((3 - var(--y)) * var(--c))) scale(.2) rotate(40deg); opacity: 0; } .heart canvas { display: block; } .heart .tile canvas { width: 100%; height: 100%; border: 2px solid #fffdf6; background: #fffdf6; }
 .heart.in .tile { transform: rotate(var(--r)); opacity: 1; transition: transform .5s calc(.3s + var(--d)) cubic-bezier(.2, 1.3, .4, 1), opacity .15s calc(.3s + var(--d)); }
-.heart .next { opacity: 0; } .heart .next::before { content: ''; display: block; width: 100%; height: 100%; background: linear-gradient(#fff, #fff) 50% 50% / 34% 34%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 12% 104%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 104% 12%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 24% 66%, linear-gradient(#ffe27a, #ffe27a) 50% 50% / 66% 24%, linear-gradient(#ffd050, #ffd050) 50% 50% / 46% 46%; background-repeat: no-repeat; }
-.heart.star .next { opacity: 1; animation: twinkle .5s cubic-bezier(.2, 1.8, .4, 1); } @keyframes twinkle { from { transform: scale(0); } }
 .heart.beat { animation: beat .95s ease-in-out 2; } @keyframes beat { 0%, 60%, 100% { transform: translateX(-50%); } 14% { transform: translateX(-50%) scale(1.06); } 28% { transform: translateX(-50%) scale(1); } 42% { transform: translateX(-50%) scale(1.045); } }
-.heart.go .back { transform: scale(0); transform-origin: 50% 86%; transition: transform .7s .1s ease-in; }
-.heart.go .tile { transform: translate(calc(var(--x) * var(--c) * -1), calc((6 - var(--y)) * var(--c))) scale(.05); opacity: 0; transition: transform .7s ease-in, opacity .4s .3s; }
-.heart.go .next { transform: translateY(-46svh) scale(.35); opacity: 0; transition: transform 1.35s .1s ease-in-out, opacity .4s 1.05s; }
+/* it closes where it is, the way it came */
+.heart.go .back { transform: scale(0); transition: transform .6s .1s ease-in; }
+.heart.go .tile { transform: translate(calc(var(--x) * var(--c) * -1), calc((3 - var(--y)) * var(--c))) scale(.05); opacity: 0; transition: transform .6s ease-in, opacity .25s .35s; }
 #recap .hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 3%); transform: translateX(-50%); white-space: nowrap; padding: .4em .9em; border-radius: 99px; background: #1b2456b8; font-size: max(14px, calc(var(--s) * 3.8)); opacity: 0; transition: opacity .3s; } #recap .hint.on { opacity: 1; }
 #leaf { font: inherit; border: 0; border-radius: 6px; cursor: pointer; color: #fff; background: #dc4456; box-shadow: 0 5px 0 #0003, inset 0 -5px 0 #a82f42; }
 .two #again, .two #leaf { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 10%); left: 50%; width: calc(var(--s) * 39); min-height: 52px; padding: .62em 0 .7em; font-size: calc(var(--s) * 5.6); transform: none; animation: rise .5s 1.8s both; } .two #again { margin-left: calc(var(--s) * -40.5); } .two #leaf { margin-left: calc(var(--s) * 1.5); }
@@ -140,7 +138,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #album .close { right: 14px; top: calc(env(safe-area-inset-top) + 12px); padding: 0 16px; } #album .prev, #album .next { bottom: calc(env(safe-area-inset-bottom) + 14px); font-size: 30px; width: 72px; } #album .prev { left: calc(50% - 82px); } #album .next { left: calc(50% + 10px); }
 @media (orientation: landscape) { #recap { --h: 52svh; } #recap .stack { top: 40%; } #recap .heart { --c: 6.6svh; top: 4%; } }
 @media (orientation: landscape) and (max-height: 600px) { #recap { --h: 47svh; } .card figcaption { height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .card, .card.in, .card.off, .heart .tile, .heart.in .tile, .heart.go .tile, .heart .back, .heart.in .back, .heart.go .back, .heart.go .next { transition-property: opacity; } .heart.beat { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .card.in, .card.off, .heart .tile, .heart.in .tile, .heart.go .tile, .heart .back, .heart.in .back, .heart.go .back { transition-property: opacity; } .heart.beat { animation: none; } }
 /* a phone on its side: the buttons stand beside the island, not in front of the couple */
 @media (orientation: landscape) and (max-height: 600px) {
   #yes, .solo #yes, .two #again { left: calc(env(safe-area-inset-left) + 5%); margin-left: 0; }
