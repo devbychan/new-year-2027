@@ -8,7 +8,7 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 @supports not (height: 1svh) { #ui { --s: min(1vw, 0.62vh); } }
 #ui button { pointer-events: auto; }
 #ui section { position: absolute; inset: 0; }
-.ink, #caption, #coverText, #endSign { text-shadow: 2px 0 var(--e), -2px 0 var(--e), 0 2px var(--e), 0 -2px var(--e), 1.5px 1.5px var(--e), -1.5px 1.5px var(--e), 1.5px -1.5px var(--e), -1.5px -1.5px var(--e), 0 5px var(--e); }
+.ink, #caption, #coverText, #endSign, #loadText { text-shadow: 2px 0 var(--e), -2px 0 var(--e), 0 2px var(--e), 0 -2px var(--e), 1.5px 1.5px var(--e), -1.5px 1.5px var(--e), 1.5px -1.5px var(--e), -1.5px -1.5px var(--e), 0 5px var(--e); }
 #caption, #coverText { position: absolute; left: 4%; right: 4%; top: calc(env(safe-area-inset-top) + 17%); text-align: center; font-weight: 400; font-size: calc(var(--s) * 7.6); line-height: 1.32; }
 #caption span, #coverText span { display: block; }
 #caption span { word-break: keep-all; text-wrap: balance; }
@@ -51,7 +51,24 @@ body { font-family: Jua, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; colo
 #sound::before { content: ''; position: absolute; left: 10px; top: 10px; width: 3px; height: 3px; color: #fff; box-shadow: 0 9px, 0 12px, 3px 9px, 3px 12px, 6px 6px, 6px 9px, 6px 12px, 6px 15px, 9px 3px, 9px 6px, 9px 9px, 9px 12px, 9px 15px, 9px 18px, 15px 6px, 18px 9px, 18px 12px, 15px 15px; background: transparent; }
 #sound[aria-pressed=false]::before { color: #ffffff90; box-shadow: 0 9px, 0 12px, 3px 9px, 3px 12px, 6px 6px, 6px 9px, 6px 12px, 6px 15px, 9px 3px, 9px 6px, 9px 9px, 9px 12px, 9px 15px, 9px 18px, 15px 6px, 21px 6px, 18px 9px, 18px 12px, 15px 15px, 21px 15px; }
 .flat #view { display: none; } .flat body { background: none; } .flat { background: #1d2b64 url(/poster.png) center / cover; }
-@media (prefers-reduced-motion: reduce) { #askTitle, #open:not(:disabled) { animation: none; } }
+/* the wait before the card (ui/lanterns.js); --c is one cell of the drawing */
+#load { --c: calc(var(--s) * .75); pointer-events: auto; overflow: hidden; background: linear-gradient(#1d2b64, #2f3b86 55%, #5450a8); transition: opacity .6s; } #load.gone { opacity: 0; pointer-events: none; }
+@supports (width: round(down, 1px, 1px)) { #load { --c: round(down, calc(var(--s) * .78), .5px); } }
+#load::before { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 2px; color: #dfe6ff; box-shadow: 12vw 9svh, 31vw 17svh, 47vw 6svh, 68vw 13svh, 88vw 8svh, 7vw 27svh #dfe6ff80, 58vw 23svh #dfe6ff80, 93vw 24svh, 22vw 74svh #dfe6ff80, 79vw 70svh, 9vw 88svh, 52vw 84svh #dfe6ff80, 91vw 91svh #dfe6ff80; }
+#lamps { position: absolute; left: 50%; top: 39%; isolation: isolate; }
+#lamps svg { position: absolute; display: block; shape-rendering: crispEdges; }
+#lamps .line { fill: #141b45; width: calc(var(--c) * 401); height: calc(var(--c) * 121); left: calc(var(--c) * -200.5); top: calc(var(--c) * -120); }
+.lamp { position: absolute; left: calc(var(--c) * (var(--x) - 8.5)); top: calc(var(--c) * var(--y)); width: calc(var(--c) * 17); height: calc(var(--c) * 27); }
+.lamp svg { inset: 0; width: 100%; height: 100%; }
+.lamp i { position: absolute; left: 50%; top: 45%; width: calc(var(--c) * 52); height: calc(var(--c) * 52); margin: calc(var(--c) * -26); background: radial-gradient(closest-side, #ffc97a80 0 36%, #ffbe7258 36% 50%, #ffb06a38 50% 66%, #ffa46a1e 66% 82%, #ff9a6a0e 82% 100%); border-radius: 50%; z-index: -1; }
+.lamp i, .lamp .lit { opacity: 0; }
+.lamp.next .lit { animation: catch 1.6s steps(5) infinite; }
+.lamp.on .lit { opacity: 1; transition: opacity .3s steps(4); }
+.lamp.on i { opacity: .85; transition: opacity .5s steps(5); animation: breathe 2.6s .5s steps(8) infinite alternate; }
+@keyframes catch { 0%, 100% { opacity: 0; } 50% { opacity: .32; } }
+@keyframes breathe { from { opacity: .85; } to { opacity: .5; } }
+#loadText { position: absolute; left: 4%; right: 4%; top: calc(39% + var(--c) * 44); text-align: center; font-size: calc(var(--s) * 6.6); line-height: 1.32; }
+@media (prefers-reduced-motion: reduce) { #askTitle, #open:not(:disabled), .lamp.next .lit, .lamp.on i { animation: none; } }
 @media (orientation: landscape) { #gate { --cy: 46.8%; height: calc(var(--s) * 86); } #caption, #coverText { top: calc(env(safe-area-inset-top) + 5.5%); } #askTitle, #endText { top: calc(env(safe-area-inset-top) + 5%); } #askTitle { font-size: calc(var(--s) * 19); } #endText { font-size: calc(var(--s) * 8); } }
 /* the shorter the screen, the higher the words, so that they stay clear of the roof */
 @media (orientation: portrait) { #caption, #coverText { top: calc(env(safe-area-inset-top) + clamp(9%, 44.4% - 54.8vw, 17%)); } #askTitle { top: calc(env(safe-area-inset-top) + clamp(5%, 22.8% - 27.6vw, 9%)); } #endText { top: calc(env(safe-area-inset-top) + clamp(5%, 16.1% - 17.2vw, 7.5%)); } }

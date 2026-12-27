@@ -22,6 +22,7 @@ import { Card } from './world/card.js';
 import { Photos } from './recap/photos.js';
 import { Recap, Album } from './recap/recap.js';
 import { UI } from './ui/ui.js';
+import { Lanterns } from './ui/lanterns.js';
 import { decode } from './personal.js';
 import { script } from './content/messages.js';
 import { SCENES } from './world/scenes/index.js';
@@ -35,18 +36,25 @@ const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last)
 dressButtons(document.getElementById('ui'));
 addEventListener('hashchange', () => location.reload());
 
+// the wait before the card. The shares are the sizes of the files, in 100 KB; nobody waits longer than PATIENCE, from the moment the page was asked for, for what can also come later
+const PATIENCE = 20000, load = new Lanterns(words.lamps), got = { world: load.part(7), card: load.part(3), sound: load.part(12), photos: load.part(card.key ? 42 : 0), props: load.part(card.key ? 12 : 0) };
+const late = new Promise((r) => setTimeout(r, PATIENCE - performance.now())); let fetched; const models = new Promise((r) => (fetched = r));
+
 // the pictures of the year, if the link has the key to them
 const photos = new Photos(card.key); let recap = null, album = null, seen = false, shown; const ready3d = new Promise((r) => (shown = r));
 const opened = photos.open().then((ok) => {
   if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words);
-  dressButtons(document.getElementById('album')); photos.load(); ready3d.then((w) => w?.stage.load());
+  dressButtons(document.getElementById('album'));
   document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.textContent = words.leaf; b.onclick = () => album.open(b);
   document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월' + words.yearHint + words.leaf + words.close).catch(() => {});
 });
 
 const canvas = document.getElementById('view');
 let world = null;
-boot().catch(flat).then(() => shown(world));
+boot().catch(flat).then(() => { fetched(); shown(world); });
+// what the card needs comes first, the pictures and the props after it
+const rest = [Promise.all(Object.values(sound.raw)).then(() => got.sound()), Promise.all([opened, models]).then(() => recap && photos.load(got.photos)).then(() => got.photos()), Promise.all([ready3d, opened]).then(([w]) => recap && w?.stage.load(got.props)).then(() => got.props())];
+ready3d.then((w) => w && Promise.race([Promise.allSettled(rest), late])).then(() => load.end());
 
 function flat(e) { console.warn('3D is not available here, showing the picture instead', e); document.documentElement.classList.add('flat'); world = null; ui.ready(); if (at.phase !== 'cover') ui.still(); }
 
@@ -59,7 +67,7 @@ async function boot() {
   scene.add(view.sky, view.front);
   let gltf, model;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  try { [gltf, model] = await Promise.race([Promise.all(['models/world.glb', 'models/card.glb'].map((f) => loader.loadAsync(f))), new Promise((_, no) => setTimeout(no, 25000, 'the model took too long'))]); } catch (e) { return flat(e); }
+  try { [gltf, model] = await Promise.race([Promise.all([['models/world.glb', got.world], ['models/card.glb', got.card]].map(([f, done]) => loader.loadAsync(f).then((g) => (done(), g)))), new Promise((_, no) => setTimeout(no, 25000, 'the model took too long'))]); } catch (e) { return flat(e); } fetched();
   const parts = {}, paint = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => { if (o.isMesh) parts[o.name] = o; });
@@ -147,6 +155,7 @@ async function boot() {
   document.addEventListener('visibilitychange', giveUp);
   const loop = (ms) => {
     const raw = ms - last, dt = Math.min(0.1, raw / 1000); last = ms;
+    if (load.up) return;                               // nothing to see behind the lanterns, and the scenes are being built: no time to judge the pace
     // Keep the displayed frame and both clocks still while the viewer holds.
     if (at.phase === 'year' && recap.held) return;
     pace(raw);
@@ -226,7 +235,7 @@ document.addEventListener('visibilitychange', () => sound.pause(document.hidden)
 addEventListener('pointerup', () => { sound.wake(); awake.again(); });
 
 // for checking: ?t=22 jumps, ?phase=dance&p=3 goes to the scenes after the film, ?hold stops the clock
-window.__ny = { at, get recap() { return recap; }, seek(t, phase = 'film', p = 0) { ui.skipCover(); seen = t >= T.pray; if (phase === 'year') { if (at.phase !== 'year') recap.start(); seen = true; } else if (recap?.on) recap.stop(); Object.assign(at, { phase, t: phase === 'film' ? t : phase === 'year' ? T.pray : phase === 'card' ? 0 : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.pt); world?.draw?.(); }, get world() { return world; } };
+window.__ny = { at, get recap() { return recap; }, seek(t, phase = 'film', p = 0) { load.leave(); ui.skipCover(); seen = t >= T.pray; if (phase === 'year') { if (at.phase !== 'year') recap.start(); seen = true; } else if (recap?.on) recap.stop(); Object.assign(at, { phase, t: phase === 'film' ? t : phase === 'year' ? T.pray : phase === 'card' ? 0 : T.ask + 1, pt: p, now: t + p }); cue = cues.findIndex((c) => c[0] > at.t); if (cue < 0) cue = cues.length; ui.phase(phase); ui.time(phase, at.t, at.pt); world?.draw?.(); }, get world() { return world; } };
 if (Q.has('t') || Q.has('phase')) {
   const phase = Q.get('phase') || 'film';
   Promise.all([ready3d, phase === 'year' ? opened : null]).then(() => {

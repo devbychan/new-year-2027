@@ -23,13 +23,13 @@ export class Stage {
   }
 
   // the models, every file on its own; a scene whose file is late or lost simply stays away
-  load() {
-    if (this.loading) return; const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  load(step) {
+    if (this.loading) return this.loading; let came = 0; const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const one = async (f) => {
       const u = `models/props-${f}.glb`;
       for (let go = 1; go < 4; go++) try { this.take(await loader.loadAsync(globalThis.__files?.[u] ?? u)); this.have = { ...this.have, [f]: true }; return; } catch (e) { if (go === 3) return console.warn(`props-${f} is not here`, e); await new Promise((r) => setTimeout(r, 600 * go)); }
     };
-    this.loading = Promise.all(FILES.map(one)).then(() => this.ahead());
+    this.loading = Promise.all(FILES.map((f) => one(f).then(() => step?.(++came / FILES.length)))).then(() => this.ahead());
     return this.loading;
   }
   take(gltf) { gltf.scene.updateMatrixWorld(true); const all = []; gltf.scene.traverse((o) => o.isMesh && all.push(o)); for (const m of all) { m.removeFromParent(); const g = m.geometry.clone(), q = g.attributes.position, f = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) f.set([q.getX(i), q.getY(i), q.getZ(i)], i * 3); g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.applyMatrix4(m.matrixWorld); this.parts[m.name] = g; } }
