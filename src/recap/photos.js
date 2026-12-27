@@ -27,8 +27,8 @@ export class Photos {
     for (let go = 0; go < 3; go++) try {
       p.url = URL.createObjectURL(new Blob([await this.read(String(p.i + 1).padStart(2, '0'))], { type: 'image/jpeg' }));
       const im = new Image(); im.src = p.url; await im.decode();
-      const q = Math.min(im.width, im.height), c = p.small = Object.assign(document.createElement('canvas'), { width: 132, height: 132 });   // a square of it for the heart
-      c.getContext('2d').drawImage(im, (im.width - q) / 2, (im.height - q) * 0.4, q, q, 0, 0, 132, 132);
+      const q = Math.min(im.width, im.height), c = p.small = Object.assign(document.createElement('canvas'), { width: 168, height: 168 });   // a square of it for the heart
+      c.getContext('2d').drawImage(im, (im.width - q) / 2, (im.height - q) * 0.4, q, q, 0, 0, 168, 168);
       p.state = 'ready'; return;
     } catch { await new Promise((r) => setTimeout(r, 700 * (go + 1))); }
     p.state = 'lost';

@@ -5,14 +5,14 @@ import { T, DANCE, ease, clamp01 } from '../timeline.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const WAIST = 1.28, NECK = 0.44, SHO = [0.27, 0.28], UP = 0.36, FORE = 0.43, DOWN = V(0, -1, 0);
-const KEYS = ['hop', 'kneel', 'bend', 'twist', 'lean', 'hx', 'hy', 'hz', 'lx', 'ly', 'lz', 'rx', 'ry', 'rz', 'yaw', 'side'];
-const BASE = { hop: 0, kneel: 0, bend: 0, twist: 0, lean: 0, hx: 0, hy: 0, hz: 0, lx: 0.44, ly: 0.8, lz: 0.14, rx: -0.44, ry: 0.8, rz: 0.14, yaw: 0, side: 0, eyes: 'open', mouth: 'smile', bills: 0 };
-const S = Math.sin, both = (x, y, z) => ({ lx: x, ly: y, lz: z, rx: -x, ry: y, rz: z });
+const KEYS = ['hop', 'kneel', 'bend', 'twist', 'lean', 'hx', 'hy', 'hz', 'lx', 'ly', 'lz', 'rx', 'ry', 'rz', 'yaw', 'side', 'px', 'py', 'pz', 'tipx', 'tipz'];
+const BASE = { hop: 0, kneel: 0, bend: 0, twist: 0, lean: 0, hx: 0, hy: 0, hz: 0, lx: 0.44, ly: 0.8, lz: 0.14, rx: -0.44, ry: 0.8, rz: 0.14, yaw: 0, side: 0, px: 0, py: 0, pz: 0, tipx: 0, tipz: 0, eyes: 'open', mouth: 'smile', bills: 0 };
+const S = Math.sin; export const both = (x, y, z) => ({ lx: x, ly: y, lz: z, rx: -x, ry: y, rz: z });
 const lerp = (a, b, k) => a + (b - a) * k;
 const beat = (t, f = 1) => Math.abs(S(t * Math.PI * f));
 
 // o: +1 or -1, the side away from the partner (his right, her left)
-const POSES = {
+export const POSES = {
   stand: (t) => ({ ...both(0.42, 0.82 + S(t * 2) * 0.01, 0.16), hx: S(t * 1.3) * 0.02 }),
   wave: (t, o) => {
     const w = S(t * 9), up = { x: o * (0.8 + w * 0.13), y: 1.98 - Math.abs(w) * 0.03, z: 0.12 }, dn = { x: -o * 0.4, y: 0.84, z: 0.2 };
@@ -49,7 +49,9 @@ const FILM = [
   { at: T.dawn + 0.6, pose: 'back', blend: 1.3 }, { at: T.turn - 0.2, pose: 'stand', blend: 1.2 }, { at: T.bow, pose: 'sebae', blend: 0.45 }, { at: T.ask, pose: 'ask', blend: 0.5 },
 ];
 
-function sample(seg, t, o, man) { return { ...BASE, ...POSES[seg.pose](Math.max(0, t - (seg.t0 ?? seg.at)), o, man) }; }
+// px, py, pz move them as one sees it (right, up, nearer); tipz lays them over sideways, tipx forward
+// him, her: a pose for one of them, by name or as a function of its own
+function sample(seg, t, o, man) { const p = seg[man ? 'him' : 'her'] ?? seg.pose; return { ...BASE, ...(typeof p === 'function' ? p : POSES[p])(Math.max(0, t - (seg.t0 ?? seg.at)), o, man) }; }
 function mix(a, b, k) { const p = { eyes: k > 0.5 ? b.eyes : a.eyes, mouth: k > 0.5 ? b.mouth : a.mouth, bills: k > 0.5 ? b.bills : a.bills }; for (const q of KEYS) p[q] = lerp(a[q], b[q], k); return p; }
 export function poseAt(list, t, o, man) {
   let i = 0; while (i + 1 < list.length && t >= list[i + 1].at) i++;
@@ -89,7 +91,7 @@ class Person {
   apply(p, now) {
     const k = p.kneel, w = lerp(WAIST, 0.5, k);
     this.body.position.set(p.side, p.hop, -0.12 * k);
-    this.body.rotation.y = p.yaw;
+    this.body.rotation.set(p.tipx, p.yaw, p.tipz, 'YXZ');
     this.lower.scale.set(lerp(1, this.man ? 1.12 : 1.34, k), lerp(1, 0.42, k), lerp(1, this.man ? 1.3 : 1.36, k));
     this.legsG.scale.y = 1 - k * 0.9; this.legsG.visible = k < 0.8;
     this.torso.position.y = w; this.torso.rotation.set(p.bend, p.twist, p.lean, 'YXZ');
@@ -105,6 +107,7 @@ class Person {
       a.up.quaternion.setFromUnitVectors(DOWN, elbow.clone().normalize());
       this.q.setFromUnitVectors(DOWN, hand.sub(elbow).normalize());
       a.fore.quaternion.copy(a.up.quaternion).invert().multiply(this.q);
+      if (a.held) for (const h of a.held) if (h.visible) h.quaternion.copy(this.q).invert().multiply(h.userData.tilt);   // stays upright whatever the arm does
       if (a.fan) { a.fan.visible = p.bills > 0.5; if (a.fan.visible) { a.fan.quaternion.copy(this.q).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -a.s * 0.25 + S(now * 9) * 0.12))); } }
     }
     const shut = p.eyes === 'open' && (now + this.blink) % 3.7 < 0.12;
@@ -122,8 +125,13 @@ export class Couple {
     this.man.root.position.set(0.93, 0.09, 2.07); this.woman.root.position.set(2.03, 0.09, 0.97);
     const bills = [parts.bill_green, parts.bill_gold];
     for (const p of [this.man, this.woman]) { p.fans(bills); p.root.rotation.y = Math.PI / 4; scene.add(p.root); }
-    this.tmp = V();
+    this.tmp = V(); this.things = [];
   }
+  // something for one of them ('him', 'her') to hold ('L' or 'R', their own left and right) or to wear on the head; it is there only while its scene is on
+  hold(who, side, o, tilt = [0, 0, 0]) { const p = who === 'him' ? this.man : this.woman, a = p.arms[side === 'L' ? 0 : 1]; o.userData.tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(...tilt)); (a.held ??= []).push(o); a.hand.add(o); this.own(o); return o; }
+  wear(who, o) { (who === 'him' ? this.man : this.woman).head.add(o); this.own(o); return o; }
+  own(o) { o.visible = false; this.things.push([this.making, o]); }
+  props(key) { if (key === this.shown) return; this.shown = key; for (const [k, o] of this.things) o.visible = k === key; }
   // phase: the film, or one of the scenes after it, with its own clock
   update(t, phase, pt, now, facing) {
     for (const p of [this.man, this.woman]) {
@@ -132,6 +140,7 @@ export class Couple {
       const q = poseAt(list, (phase === 'film' ? t : phase === 'cover' ? now : pt) - lag, p.o, p.man);
       const inward = 0.16 * (1 - q.kneel) * Math.max(0, Math.cos(q.yaw));
       p.root.rotation.y = facing - p.o * inward;
+      const [x, z] = p.man ? [0.93, 2.07] : [2.03, 0.97]; p.root.position.set(x + (q.px + q.pz) * Math.SQRT1_2, 0.09 + q.py, z + (q.pz - q.px) * Math.SQRT1_2);
       p.apply(q, now);
     }
   }

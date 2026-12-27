@@ -27,6 +27,10 @@ export const LOOKS_BY_NAME = {
     hemiSky: '#e4f4ff', hemiGround: '#b8a880', hemi: 1.5, key: '#fff6dc', keyI: 3.2, fill: '#fff4e0', fillI: 0.5, rim: '#f0ffc0', rimI: 0.7, lamp: 0, sat: 1.18, bloom: 0.1, stars: 0 }),
   autumn: look({ palette: 'seasons', sky: ['#7a7cc4', '#f0a488', '#ffdc9c'], cloud: ['#d88c94', '#f8b48c', '#ffdcac'], paper: '#ffe7a3', paperGain: 0.9, red: '#dc5058', blue: '#5f86c9', lampGain: 0.8,
     hemiSky: '#f0d4e0', hemiGround: '#b89870', hemi: 1.6, key: '#ffd0a0', keyI: 2.3, fill: '#fff4e0', fillI: 0.5, rim: '#ffb060', rimI: 1.4, lamp: 0.3, sat: 1.12, bloom: 0.12, stars: 0 }),
+  sunset: look({ palette: 'seasons', sky: ['#6a5a9c', '#f08458', '#ffc46c'], cloud: ['#b4647c', '#f08c60', '#ffc88c'], paper: '#ffe7a3', paperGain: 1, red: '#dc5058', blue: '#5f86c9', lampGain: 0.9,
+    hemiSky: '#e8b4c4', hemiGround: '#a87c68', hemi: 1.35, key: '#ffb070', keyI: 2.5, fill: '#ffe0c8', fillI: 0.45, rim: '#ff9444', rimI: 2.2, lamp: 0.55, sat: 1.16, bloom: 0.18, stars: 0 }),
+  evening: look({ palette: 'polar', sky: ['#1a2050', '#34407e', '#7a6ca4'], cloud: ['#3f4a88', '#6468a8', '#9c90c4'], paper: '#ffcf7a', paperGain: 1.15, red: '#e8505c', blue: '#4d89c0', lampGain: 1.1,
+    hemiSky: '#a8b0f0', hemiGround: '#947468', hemi: 1.7, key: '#dcd4ff', keyI: 1.1, fill: '#ffdcb8', fillI: 0.85, rim: '#8cb4f0', rimI: 1.0, lamp: 1.15, sat: 1.2, bloom: 0.36, stars: 1 }),
   polar: look({ palette: 'polar', sky: ['#14204e', '#22407c', '#4a78b0'], cloud: ['#38589c', '#5080bc', '#84b0dc'], paper: '#ffcf7a', paperGain: 1.05, red: '#e8505c', blue: '#4d89c0', lampGain: 1,
     hemiSky: '#a0d0f0', hemiGround: '#7c7898', hemi: 1.8, key: '#d0e8f4', keyI: 1.25, fill: '#ffe4d0', fillI: 0.7, rim: '#70f0c0', rimI: 1.0, lamp: 1, sat: 1.2, bloom: 0.34, stars: 1 }),
 };

@@ -7,17 +7,19 @@ import { PixelPipeline, PERSON } from './engine/pixel.js';
 import { PALETTES } from './engine/palettes.js';
 import { View, SHOTS, mixShot } from './engine/view.js';
 import { Sound } from './engine/audio.js';
-import { LOOKS_BY_NAME, YEAR, mixLook } from './world/looks.js';
+import { LOOKS_BY_NAME, mixLook } from './world/looks.js';
 import { Sky, Dots } from './world/sky.js';
 import { Fireworks } from './world/fireworks.js';
 import { Island, Money, MORTARS } from './world/island.js';
 import { Couple } from './world/couple.js';
 import { Seasons } from './world/seasons.js';
+import { Stage } from './world/stage.js';
 import { Photos } from './recap/photos.js';
 import { Recap, Album } from './recap/recap.js';
 import { UI } from './ui/ui.js';
 import { decode } from './personal.js';
 import { script } from './content/messages.js';
+import { SCENES } from './world/scenes/index.js';
 import { T, DANCE, CAMERA, LOOKS, BURSTS, between, clamp01 } from './timeline.js';
 
 const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,16 +30,16 @@ const ui = new UI(words, { open, yes: () => go('dance'), again, dodge: (n, last)
 addEventListener('hashchange', () => location.reload());
 
 // the pictures of the year, if the link has the key to them
-const photos = new Photos(card.key); let recap = null, album = null, seen = false;
+const photos = new Photos(card.key); let recap = null, album = null, seen = false, shown; const ready3d = new Promise((r) => (shown = r));
 const opened = photos.open().then((ok) => {
-  if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words); photos.load();
+  if (!ok) return; recap = new Recap(photos, sound, words); album = new Album(photos, words); photos.load(); ready3d.then((w) => w?.stage.load());
   document.getElementById('end').classList.add('two'); const b = document.getElementById('leaf'); b.hidden = false; b.textContent = words.leaf; b.onclick = () => album.open(b);
   document.fonts?.load('20px Jua', photos.list.map((p) => p.words + p.place).join('') + '월' + words.yearHint + words.leaf + words.close).catch(() => {});
 });
 
 const canvas = document.getElementById('view');
 let world = null;
-boot().catch(flat);
+boot().catch(flat).then(() => shown(world));
 
 function flat(e) { console.warn('3D is not available here, showing the picture instead', e); document.documentElement.classList.add('flat'); world = null; ui.ready(); if (at.phase !== 'cover') ui.still(); }
 
@@ -63,11 +65,11 @@ async function boot() {
   const S = THREE.MathUtils, hemi = new THREE.HemisphereLight(), key = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(), rim = new THREE.DirectionalLight(), flash = new THREE.DirectionalLight(0xffffff, 0);
   key.castShadow = true; key.shadow.mapSize.set(1536, 1536); Object.assign(key.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 1, far: 40 }); key.shadow.bias = -0.001; key.shadow.normalBias = 0.05;
   scene.add(hemi, key, fill, rim, flash);
-  const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene), seasons = new Seasons(view, scene);
+  const sky = new Sky(view), fw = new Fireworks(view), island = new Island(parts, scene, view), couple = new Couple(parts, scene), money = new Money(parts, scene), seasons = new Seasons(view), stage = new Stage({ view, scene, island, couple, paint, sound });
   scene.traverse((o) => { if (o.isLight) o.layers.enableAll(); });                 // the grass is drawn in its own pass
   const V = (x, y, z) => new THREE.Vector3(x, y, z), flatDir = V(0, 0, 0);
   const NONE = [0, 0, 0, 0, 0], heart = new Dots(12 * 60); view.front.add(heart); heart.position.z = 12;
-  world = { renderer, pipe, view, scene, fw, sky, couple };
+  world = { renderer, pipe, view, scene, fw, sky, couple, stage };
 
   function shotNow() {
     if (at.phase === 'dance' || at.phase === 'end') return SHOTS.ask;
@@ -84,11 +86,13 @@ async function boot() {
     while (n < heart.n) heart.set(n++, 0, 0, 0); heart.touch();
   }
 
+  let aurora = 0;
   function draw() {
     const { t, pt, now } = at, year = at.phase === 'year' && recap ? recap.season(pt) : null, film = at.phase === 'cover' || at.phase === 'film' || year;
     const [la, lb, lk] = between(LOOKS, t); let look = mixLook(LOOKS_BY_NAME[la.look], LOOKS_BY_NAME[lb.look], lk);
-    if (year) { const there = mixLook(LOOKS_BY_NAME[YEAR[year.from]], LOOKS_BY_NAME[YEAR[year.to]], year.k); if (year.into < 1) look = Object.assign(mixLook({ ...look, palette: 'night' }, { ...there, palette: YEAR[year.to] === 'polar' ? 'polar' : 'seasons' }, year.into)); else look = there; }
-    seasons.update(year ? year.w.map((x) => x * year.into) : NONE, now, year ? recap.visitor(pt) : 0, CALM); if (year) recap.draw(pt);
+    if (year) { const to = LOOKS_BY_NAME[year.to], there = mixLook(LOOKS_BY_NAME[year.from], to, year.k); if (year.into < 1) look = mixLook({ ...look, palette: 'night' }, { ...there, palette: to.palette }, year.into); else look = there; }
+    const [item, a, left] = year ? recap.showing(pt) : [null, 0, 0], opts = SCENES[item?.map] ?? {}; aurora += ((year && (opts.aurora || (!item && year.w[4])) ? year.into * year.w[4] : 0) - aurora) * (Q.has('hold') ? 1 : 0.08);
+    seasons.update(year ? year.w.map((x) => x * year.into) : NONE, now, aurora, opts.still, CALM); if (year) recap.draw(pt);
     const shot = shotNow(); view.apply(shot);
     const F = flatDir.set(view.dir.x, 0, view.dir.z).normalize(), R = view.right;
     hemi.color.copy(look.hemiSky); hemi.groundColor.copy(look.hemiGround); hemi.intensity = look.hemi;
@@ -100,6 +104,7 @@ async function boot() {
     sky.update(t, now, look, zoom, hands, mort[0], CALM);
     flash.intensity = fw.update(t, now, mort) * (look.stars > 0.3 ? 0.9 : 0.25); flash.color.copy(fw.tint); flash.position.set(0, 9, 0).addScaledVector(F, 3);
     island.update(t, film ? 'film' : at.phase, pt, now, look, flash.intensity);
+    if (item) stage.update(item, a, left, now, CALM); else stage.off();
     money.update(at.phase === 'dance' ? clamp01(pt * 2) : at.phase === 'end' ? clamp01(1 - pt) : 0, at.phase === 'dance' ? pt : 9 + pt, view);
     hearts(at.phase === 'end', look);
     pipe.final.uniforms.uSat.value = look.sat; pipe.final.uniforms.uBloom.value = look.bloom; pipe.usePalettes(look.from, look.to, look.mix);
